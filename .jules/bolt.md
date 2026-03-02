@@ -23,3 +23,7 @@
 ## 2025-02-22 - [Optimized Text Rendering]
 **Learning:** Using `dangerouslySetInnerHTML` with complex regex replacement for highlighting (e.g., `highlightCves`) is expensive (approx. 7ms/call vs 0.3ms/check).
 **Action:** Implement a fast pre-check (e.g., `hasCves` using `regex.test()`) to conditionally bypass expensive rendering paths when the data doesn't require it.
+
+## 2024-05-18 - Next.js Standalone Mode Prisma SQLite Path Resolution
+**Learning:** When Next.js runs in standalone mode (e.g., `NODE_ENV=production bun .next/standalone/server.js`), Prisma using a relative SQLite database URL (like `file:./dev.db`) fails to resolve the path correctly relative to the standalone execution directory, resulting in `Error code 14: Unable to open the database file`.
+**Action:** When running the standalone server or tests against it, always explicitly provide an absolute path for `DATABASE_URL` (e.g., `DATABASE_URL="file:$(pwd)/prisma/dev.db"`) to ensure the server accesses the correct SQLite file.
