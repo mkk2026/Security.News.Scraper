@@ -23,3 +23,7 @@
 ## 2026-10-26 - Clearable Search Inputs
 **Learning:** Search inputs without a quick reset mechanism force users to manually delete text, which is tedious on mobile.
 **Action:** Always include a conditional "Clear" button (X icon) inside the input wrapper when text is present, ensuring `aria-label` is set for screen readers.
+
+## 2026-11-01 - Global Search Shortcuts
+**Learning:** Power users rely on keyboard shortcuts like `Cmd+K` / `Ctrl+K` to quickly focus search inputs. However, visual hints can block clicks if they don't have `pointer-events-none`, and screen readers need the `aria-keyshortcuts` attribute to announce the functionality.
+**Action:** Always add visual shortcut hints with `pointer-events-none` (hidden when text is present) and ensure the input element has `aria-keyshortcuts="Control+K"`.
