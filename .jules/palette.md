@@ -1,0 +1,3 @@
+## 2024-10-24 - Cross-Platform Keyboard Shortcuts
+**Learning:** When implementing keyboard shortcuts, checking `(e.metaKey || e.ctrlKey)` handles both Mac and Windows users gracefully. Additionally, utilizing `e.key.toLowerCase() === 'k'` is crucial because holding `Shift` or having `Caps Lock` active could send `'K'`, and we want the shortcut to trigger reliably regardless of those modifiers. It's also vital to include `aria-keyshortcuts` for assistive technologies, and `pointer-events-none` on visual shortcut overlays so they don't block clicks to the underlying input.
+**Action:** Always use `e.key.toLowerCase()` for character matching in keydown handlers, provide `aria-keyshortcuts` on the target element, and ensure visual overlay hints use `pointer-events-none`.
