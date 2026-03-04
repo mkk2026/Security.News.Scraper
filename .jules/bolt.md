@@ -23,3 +23,7 @@
 ## 2025-02-22 - [Optimized Text Rendering]
 **Learning:** Using `dangerouslySetInnerHTML` with complex regex replacement for highlighting (e.g., `highlightCves`) is expensive (approx. 7ms/call vs 0.3ms/check).
 **Action:** Implement a fast pre-check (e.g., `hasCves` using `regex.test()`) to conditionally bypass expensive rendering paths when the data doesn't require it.
+
+## 2025-02-28 - [String Include Pre-filtering for Regex]
+**Learning:** Running an array of expensive regular expressions over large text blocks (e.g., in `extractAffectedSoftware`) is very CPU intensive, especially when most texts don't contain the matching patterns.
+**Action:** Implement a fast-path pre-check using `.includes()` with relevant keywords before executing the regular expression. This drastically reduces processing time when the keywords aren't present. Also, ensure the pattern array is defined outside the function scope so it isn't reallocated on every function call.
