@@ -1,0 +1,3 @@
+## 2024-03-01 - [Keyboard Shortcut Hints]
+**Learning:** Overlapping visual elements (like keyboard shortcut hints inside inputs) block clicks and prevent focusing the input unless they use `pointer-events-none`. Additionally, interactive elements with shortcuts need `aria-keyshortcuts` to communicate the shortcut to assistive technologies. Keyboard event listeners must correctly handle modifier keys (e.g., checking both `e.metaKey` and `e.ctrlKey` to support macOS and Windows).
+**Action:** Always apply `pointer-events-none` to absolute positioned overlays on interactive inputs, and use `aria-keyshortcuts` when implementing cross-platform keyboard shortcuts.
