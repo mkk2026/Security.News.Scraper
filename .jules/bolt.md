@@ -23,3 +23,7 @@
 ## 2025-02-22 - [Optimized Text Rendering]
 **Learning:** Using `dangerouslySetInnerHTML` with complex regex replacement for highlighting (e.g., `highlightCves`) is expensive (approx. 7ms/call vs 0.3ms/check).
 **Action:** Implement a fast pre-check (e.g., `hasCves` using `regex.test()`) to conditionally bypass expensive rendering paths when the data doesn't require it.
+
+## 2025-02-22 - [Regex Execution Guarding]
+**Learning:** Checking an array of regular expressions against full text iteratively is expensive, even when there are no matches. In `extractAffectedSoftware`, running 11 regexes took significant time on large articles.
+**Action:** Use fast string matching (e.g., `text.toLowerCase().includes('keyword')`) as a pre-filter guard. Only execute the expensive regex if the required keyword is present in the text, improving performance by avoiding unnecessary regex executions.
