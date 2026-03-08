@@ -50,3 +50,4 @@ server.log
 
 #Ignore vscode AI rules
 .github/instructions/codacy.instructions.md
+prisma/dev.db
