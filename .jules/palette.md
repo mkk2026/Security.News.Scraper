@@ -1,0 +1,3 @@
+## 2026-03-09 - Added keyboard shortcut to global search input
+**Learning:** Adding global shortcuts like 'Cmd+K' to a Next.js app's main search input provides a significant quality of life improvement for power users without disrupting the visual experience. It's important to show dynamic shortcuts that adapt to the user's OS (Cmd vs Ctrl) and properly handle focus. Also important to use 'aria-keyshortcuts' for screen reader accessibility. Client-side detection for OS should be wrapped in a 'typeof window !== undefined' block.
+**Action:** Consistently apply this pattern for primary search or navigation inputs in complex dashboards.
