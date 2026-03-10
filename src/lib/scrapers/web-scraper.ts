@@ -95,7 +95,21 @@ function parseRSSXML(xml: string, source: SecuritySource): ScrapedArticle[] {
 
       // Extract link
       const linkMatch = item.match(/<link[^>]*>(.*?)<\/link>/is)
-      const link = linkMatch ? stripCDATA(linkMatch[1].trim()) : ''
+      let link = linkMatch ? stripCDATA(linkMatch[1].trim()) : ''
+
+      // Validate link protocol to prevent XSS (e.g., javascript:)
+      if (link) {
+        try {
+          const url = new URL(link)
+          if (url.protocol !== 'http:' && url.protocol !== 'https:') {
+            console.warn(`Blocked unsafe URL protocol in RSS link: ${url.protocol}`)
+            link = ''
+          }
+        } catch {
+          // Invalid URL format
+          link = ''
+        }
+      }
 
       // Extract description/summary
       const descMatch = item.match(/<description[^>]*>(.*?)<\/description>/is)
