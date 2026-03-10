@@ -23,3 +23,10 @@
 ## 2026-10-26 - Clearable Search Inputs
 **Learning:** Search inputs without a quick reset mechanism force users to manually delete text, which is tedious on mobile.
 **Action:** Always include a conditional "Clear" button (X icon) inside the input wrapper when text is present, ensuring `aria-label` is set for screen readers.
+
+## 2026-10-27 - Keyboard Shortcuts for Inputs
+**Learning:** Adding global shortcuts (like `Cmd+K`) to inputs improves UX greatly, but comes with three critical rules:
+1. `aria-keyshortcuts` must be provided to screen readers dynamically (e.g., `Meta+K` or `Control+K`).
+2. Visual shortcut hints inside the input wrapper MUST have `pointer-events-none` so they don't intercept clicks meant for the input.
+3. OS-specific visual hints (`⌘` vs `Ctrl`) require client-side detection (`typeof window !== 'undefined'`) combined with an `isMounted` state check to avoid hydration mismatch errors during Next.js SSR.
+**Action:** When implementing global shortcuts, ensure `isMounted`, `pointer-events-none`, and `aria-keyshortcuts` are correctly configured.
