@@ -23,3 +23,7 @@
 ## 2026-10-26 - Clearable Search Inputs
 **Learning:** Search inputs without a quick reset mechanism force users to manually delete text, which is tedious on mobile.
 **Action:** Always include a conditional "Clear" button (X icon) inside the input wrapper when text is present, ensuring `aria-label` is set for screen readers.
+
+## 2026-10-27 - Keyboard Shortcut Accessibility
+**Learning:** When adding global keyboard shortcuts (like `Cmd+K` for search focus), the visual hint should be context-aware (OS specific) and conditionally hidden (when the input has value) to avoid clutter. Additionally, `aria-keyshortcuts` must be provided for screen reader users. The hint itself must have `pointer-events-none` so it doesn't block clicks to the input underneath it.
+**Action:** Always pair global shortcuts with `aria-keyshortcuts`, use a fallback OS detection (like `navigator.platform`), and ensure overlay visual hints don't block pointer events.
