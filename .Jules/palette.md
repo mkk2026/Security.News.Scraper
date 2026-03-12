@@ -23,3 +23,6 @@
 ## 2026-10-26 - Clearable Search Inputs
 **Learning:** Search inputs without a quick reset mechanism force users to manually delete text, which is tedious on mobile.
 **Action:** Always include a conditional "Clear" button (X icon) inside the input wrapper when text is present, ensuring `aria-label` is set for screen readers.
+## 2025-03-11 - OS-Specific Keyboard Shortcut Hints in Next.js
+**Learning:** When conditionally rendering OS-specific visual elements (like `⌘K` for Mac vs `Ctrl+K` for Windows/Linux), you must use client-side detection wrapped in an `isMounted` state pattern (delaying rendering until `useEffect` sets `isMounted` to true). Failing to do so causes Server-Side Rendering (SSR) hydration mismatches in Next.js apps. Also, placing shortcut hints over an input requires `pointer-events-none` to allow click-through to the input underneath.
+**Action:** Always use the `isMounted` hook pattern when rendering platform-dependent UX, and ensure overlays have `pointer-events-none` so they don't block interaction. Also, use `aria-keyshortcuts` on the actual input to announce shortcuts to screen readers.
