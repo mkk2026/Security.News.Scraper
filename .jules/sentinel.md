@@ -27,3 +27,8 @@
 **Vulnerability:** Webhook notifications were vulnerable to SSRF because `fetch` automatically follows redirects, allowing attackers to bypass initial URL validation by redirecting to an internal IP (e.g., `127.0.0.1`).
 **Learning:** Initial URL validation is insufficient against sophisticated SSRF attacks involving redirects (TOCTOU). `fetch` API in Node/Bun does not offer native "safe redirect" handling.
 **Prevention:** Implement a custom `safeFetch` wrapper that handles redirects manually (`redirect: 'manual'`) and validates each intermediate URL against the security policy before following.
+
+## 2026-02-08 - SSRF IPv6 Bracket Bypass
+**Vulnerability:** The synchronous `isSafeUrl` function failed to block private IPv6 addresses when they were enclosed in brackets (e.g., `http://[fc00::1]`), because `URL.hostname` retains the brackets for IPv6, preventing the inner IP from matching `isPrivateIPv6` checks.
+**Learning:** When using the `URL` object in Node/Bun, `hostname` preserves the surrounding brackets `[` and `]` for IPv6 addresses.
+**Prevention:** Always strip brackets from `URL.hostname` before passing it to IPv6 validation functions like `isPrivateIPv6`.

@@ -94,6 +94,12 @@ export function isSafeUrl(urlStr: string): boolean {
       if (isPrivateIP(hostname)) return false;
     }
 
+    // Check if hostname is an IPv6 address
+    if (hostname.startsWith('[') && hostname.endsWith(']')) {
+      const ipv6 = hostname.slice(1, -1);
+      if (isPrivateIPv6(ipv6)) return false;
+    }
+
     return true;
   } catch {
     return false;
