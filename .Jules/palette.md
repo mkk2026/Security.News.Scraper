@@ -23,3 +23,7 @@
 ## 2026-10-26 - Clearable Search Inputs
 **Learning:** Search inputs without a quick reset mechanism force users to manually delete text, which is tedious on mobile.
 **Action:** Always include a conditional "Clear" button (X icon) inside the input wrapper when text is present, ensuring `aria-label` is set for screen readers.
+
+## 2026-10-27 - Keyboard Shortcut Visual Hints
+**Learning:** When adding keyboard shortcut visual hints overlaying inputs, they can block click events resulting in a poor UX. Additionally, OS-specific shortcut text (like Cmd vs Ctrl) can cause SSR hydration errors if rendered server-side.
+**Action:** Apply `pointer-events-none` to shortcut hint overlays, and wrap OS-specific checks in a `typeof window !== 'undefined'` check along with an `isMounted` state pattern to prevent hydration mismatches.
