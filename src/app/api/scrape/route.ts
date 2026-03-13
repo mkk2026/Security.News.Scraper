@@ -33,26 +33,30 @@ export async function POST(request: NextRequest) {
     let newArticlesCount = 0
     let newCvesCount = 0
 
+    // Performance Optimization (Bolt): Prevent N+1 query problem by fetching existing URLs and recent articles once
+    const scrapedUrls = scrapedArticles.map(a => a.url)
+    const existingArticles = await db.securityArticle.findMany({
+      where: { url: { in: scrapedUrls } },
+      select: { url: true }
+    })
+    const existingUrlsSet = new Set(existingArticles.map(a => a.url))
+
+    const potentialDuplicates = await db.securityArticle.findMany({
+      take: 100, // Look at last 100 to catch duplicates across recent runs
+      orderBy: { publishedAt: 'desc' },
+      select: { title: true, summary: true } // Select only needed fields for hash comparison
+    })
+
     // Process each scraped article
     for (const scraped of scrapedArticles) {
       try {
-        // Check for duplicates by URL
-        const existingArticle = await db.securityArticle.findUnique({
-          where: { url: scraped.url },
-          include: { cves: true },
-        })
-
-        if (existingArticle) {
+        // Check for duplicates by URL using pre-fetched set (O(1) lookup)
+        if (existingUrlsSet.has(scraped.url)) {
           console.log(`Article already exists: ${scraped.title}`)
           continue
         }
 
-        // Check for content duplicates (similar articles from different sources)
-        const potentialDuplicates = await db.securityArticle.findMany({
-          take: 10,
-          orderBy: { publishedAt: 'desc' },
-        })
-
+        // Check for content duplicates (similar articles from different sources) in-memory
         const isDuplicate = potentialDuplicates.some(existing =>
           isDuplicateArticle(
             existing.title,
@@ -88,6 +92,10 @@ export async function POST(request: NextRequest) {
             contentHash,
           },
         })
+
+        // Update in-memory caches to prevent duplicates within the same scrape batch
+        existingUrlsSet.add(scraped.url)
+        potentialDuplicates.unshift({ title: scraped.title, summary: scraped.summary ?? null })
 
         console.log(`Created article: ${article.title}`)
 
