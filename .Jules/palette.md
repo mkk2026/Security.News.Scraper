@@ -23,3 +23,7 @@
 ## 2026-10-26 - Clearable Search Inputs
 **Learning:** Search inputs without a quick reset mechanism force users to manually delete text, which is tedious on mobile.
 **Action:** Always include a conditional "Clear" button (X icon) inside the input wrapper when text is present, ensuring `aria-label` is set for screen readers.
+
+## 2026-10-27 - Keyboard Shortcuts and SSR Hydration
+**Learning:** Displaying OS-specific keyboard shortcuts (e.g., ⌘K for Mac, Ctrl K for Windows) directly based on `navigator.platform` causes SSR hydration mismatch errors because the server doesn't know the client's OS. Also, search inputs with shortcuts need `aria-keyshortcuts` for accessibility and must hide the hint when text is entered to avoid overlapping text.
+**Action:** Use an `isMounted` state to delay rendering the OS-specific hint until the component mounts on the client. Always add `aria-keyshortcuts` to the input element and ensure the visual hint is hidden when the input has a value and has `pointer-events-none`.
