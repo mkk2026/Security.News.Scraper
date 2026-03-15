@@ -134,8 +134,9 @@ export default function SecurityDashboard() {
     }
 
     if (activeTab === 'recent') {
-      // Create a shallow copy before sorting to avoid mutating the original array
-      result = [...result].sort((a, b) => new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime()).slice(0, 10)
+      // Create a shallow copy before sorting to avoid mutating the original array.
+      // Optimization: ISO 8601 strings sort lexicographically, avoiding expensive Date parsing.
+      result = [...result].sort((a, b) => (a.publishedAt > b.publishedAt ? -1 : a.publishedAt < b.publishedAt ? 1 : 0)).slice(0, 10)
     }
 
     return result
