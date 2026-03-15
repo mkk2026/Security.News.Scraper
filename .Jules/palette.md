@@ -23,3 +23,7 @@
 ## 2026-10-26 - Clearable Search Inputs
 **Learning:** Search inputs without a quick reset mechanism force users to manually delete text, which is tedious on mobile.
 **Action:** Always include a conditional "Clear" button (X icon) inside the input wrapper when text is present, ensuring `aria-label` is set for screen readers.
+
+## 2026-10-27 - OS-Specific UI Elements and SSR
+**Learning:** Rendering OS-specific keyboard shortcuts (like ⌘K vs Ctrl K) dynamically without an `isMounted` check causes React hydration errors because the server rendering doesn't match the client's `navigator.platform`.
+**Action:** When creating visual OS-specific hints, delay rendering until after the component has mounted (`isMounted` state set in `useEffect`) to ensure safe hydration and prevent visual flicker.
