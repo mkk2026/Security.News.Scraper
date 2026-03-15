@@ -1,3 +1,5 @@
+import { safeFetch } from '@/lib/security'
+
 export interface ScrapedArticle {
   url: string
   title: string
@@ -55,8 +57,10 @@ export async function scrapeRSSFeed(source: SecuritySource): Promise<ScrapedArti
   try {
     console.log(`Scraping RSS feed from ${source.name}...`)
 
-    // Use the web-reader skill to fetch RSS content
-    const response = await fetch(source.rssUrl, {
+    // Security Enhancement: Use safeFetch instead of native fetch to prevent SSRF vulnerabilities
+    // via open redirects. Native fetch follows redirects automatically, which could allow
+    // an attacker to bypass initial URL validation and access internal network resources.
+    const response = await safeFetch(source.rssUrl, {
       headers: {
         'User-Agent': 'Mozilla/5.0 (compatible; SecurityMonitor/1.0; +https://securitymonitor.example.com)',
       },
