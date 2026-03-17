@@ -59,6 +59,15 @@ describe("Security Utilities", () => {
       expect(isSafeUrl("http://169.254.169.254/latest/meta-data/")).toBe(false);
     });
 
+    test("blocks private IPv6 literals", () => {
+      expect(isSafeUrl("http://[fc00::1]/admin")).toBe(false);
+      expect(isSafeUrl("http://[fe80::1]:8080")).toBe(false);
+    });
+
+    test("allows public IPv6 literals", () => {
+      expect(isSafeUrl("http://[2001:4860:4860::8888]")).toBe(true);
+    });
+
     test("blocks non-http protocols", () => {
       expect(isSafeUrl("ftp://example.com")).toBe(false);
       expect(isSafeUrl("file:///etc/passwd")).toBe(false);

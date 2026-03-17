@@ -88,6 +88,12 @@ export function isSafeUrl(urlStr: string): boolean {
     if (hostname === 'localhost') return false;
     if (hostname === '[::1]') return false; // IPv6 loopback
 
+    // Check if hostname is an IPv6 address literal
+    if (hostname.startsWith('[') && hostname.endsWith(']')) {
+      const innerIp = hostname.slice(1, -1);
+      if (isPrivateIPv6(innerIp)) return false;
+    }
+
     // Check if hostname is an IPv4 address
     const ipv4Regex = /^(\d{1,3}\.){3}\d{1,3}$/;
     if (ipv4Regex.test(hostname)) {
