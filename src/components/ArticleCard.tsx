@@ -120,6 +120,8 @@ const ArticleCard = React.memo(({ article }: ArticleCardProps) => {
   const sourceConfig = SOURCE_CONFIG[article.source as keyof typeof SOURCE_CONFIG] || SOURCE_CONFIG['hacker-news']
   const SeverityIcon = severityConfig.icon
   const SourceIcon = sourceConfig.icon
+  // ⚡ Bolt Optimization: Instantiate Date object once to prevent duplicate creation
+  const publishedDate = new Date(article.publishedAt)
 
   return (
     <Card
@@ -166,8 +168,8 @@ const ArticleCard = React.memo(({ article }: ArticleCardProps) => {
 
               <span className="text-xs text-slate-500 dark:text-slate-400 flex items-center gap-1">
                 <Clock className="h-3 w-3" />
-                {new Date(article.publishedAt).toLocaleDateString()} at{' '}
-                {new Date(article.publishedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                {publishedDate.toLocaleDateString()} at{' '}
+                {publishedDate.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
               </span>
             </div>
 
