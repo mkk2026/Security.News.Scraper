@@ -23,3 +23,7 @@
 ## 2025-02-22 - [Optimized Text Rendering]
 **Learning:** Using `dangerouslySetInnerHTML` with complex regex replacement for highlighting (e.g., `highlightCves`) is expensive (approx. 7ms/call vs 0.3ms/check).
 **Action:** Implement a fast pre-check (e.g., `hasCves` using `regex.test()`) to conditionally bypass expensive rendering paths when the data doesn't require it.
+
+## 2025-02-25 - [Date Sorting Optimization]
+**Learning:** When sorting arrays by ISO 8601 date strings, using `new Date().getTime()` to compare dates incurs significant `Date` object creation overhead `O(N*logN)`. Since ISO 8601 formats natively sort chronologically via standard lexicographical string comparisons, string comparison operations are vastly faster.
+**Action:** Use string comparison (e.g., `a > b ? -1 : 1`) for ISO 8601 strings when sorting date fields instead of creating `Date` objects.
