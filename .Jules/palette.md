@@ -23,3 +23,7 @@
 ## 2026-10-26 - Clearable Search Inputs
 **Learning:** Search inputs without a quick reset mechanism force users to manually delete text, which is tedious on mobile.
 **Action:** Always include a conditional "Clear" button (X icon) inside the input wrapper when text is present, ensuring `aria-label` is set for screen readers.
+
+## 2026-10-27 - Keyboard Shortcuts and OS Differences
+**Learning:** When implementing cross-platform keyboard shortcuts (e.g., Cmd+K vs Ctrl+K), `navigator.platform` checking must be wrapped in a React `isMounted` state or `useEffect` to prevent hydration mismatches during Server-Side Rendering (SSR). Additionally, visual hints placed over inputs must use `pointer-events-none` so they don't block clicks from focusing the underlying input.
+**Action:** Always use the `isMounted` pattern for OS-specific UI rendering and `pointer-events-none` for absolute-positioned visual overlays within inputs.
