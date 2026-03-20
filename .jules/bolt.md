@@ -23,3 +23,7 @@
 ## 2025-02-22 - [Optimized Text Rendering]
 **Learning:** Using `dangerouslySetInnerHTML` with complex regex replacement for highlighting (e.g., `highlightCves`) is expensive (approx. 7ms/call vs 0.3ms/check).
 **Action:** Implement a fast pre-check (e.g., `hasCves` using `regex.test()`) to conditionally bypass expensive rendering paths when the data doesn't require it.
+
+## 2025-02-26 - [N+1 DB Query Anti-Pattern in Scraping Batch]
+**Learning:** A sequential loop that individually queries the database (`findUnique`, `findMany`) to check for the existence of duplicates/CVEs for every single scraped article can lead to a massive N+1 query problem, exponentially increasing database load.
+**Action:** Pre-fetch data into memory caches (`Set` or `Map`) outside the batch loop and update these local caches incrementally inside the loop whenever new items are created to prevent duplicate processing within the same batch.
