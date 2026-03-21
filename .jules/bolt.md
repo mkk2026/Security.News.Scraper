@@ -23,3 +23,7 @@
 ## 2025-02-22 - [Optimized Text Rendering]
 **Learning:** Using `dangerouslySetInnerHTML` with complex regex replacement for highlighting (e.g., `highlightCves`) is expensive (approx. 7ms/call vs 0.3ms/check).
 **Action:** Implement a fast pre-check (e.g., `hasCves` using `regex.test()`) to conditionally bypass expensive rendering paths when the data doesn't require it.
+
+## 2025-02-24 - [Loop Database Queries (N+1)]
+**Learning:** The scrape API suffered from an N+1 query problem by performing `findUnique` and `findMany` queries inside a loop for deduplication checking.
+**Action:** Pre-fetch requisite duplicate-checking datasets (e.g. recent records, URLs, IDs via `in` clauses) into memory *before* the loop. Then, manually update those in-memory datasets (`Set.add`, `Map.set`, `Array.unshift`) *during* the loop when bulk-creating records to ensure same-batch duplicates are still caught without repeatedly querying the DB.
