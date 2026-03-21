@@ -33,27 +33,55 @@ export async function POST(request: NextRequest) {
     let newArticlesCount = 0
     let newCvesCount = 0
 
-    // Process each scraped article
-    for (const scraped of scrapedArticles) {
-      try {
-        // Check for duplicates by URL
-        const existingArticle = await db.securityArticle.findUnique({
-          where: { url: scraped.url },
-          include: { cves: true },
-        })
+    // Pre-fetch data to avoid N+1 queries
+    const scrapedUrls = scrapedArticles.map((a) => a.url)
 
-        if (existingArticle) {
+    // 1. Fetch existing URLs in one query
+    const existingArticles = await db.securityArticle.findMany({
+      where: { url: { in: scrapedUrls } },
+      select: { url: true },
+    })
+    const existingUrlSet = new Set(existingArticles.map((a) => a.url))
+
+    // 2. Fetch recent articles for duplicate checking once
+    const potentialDuplicates = await db.securityArticle.findMany({
+      take: 10,
+      orderBy: { publishedAt: 'desc' },
+      select: { title: true, summary: true } // only select needed fields
+    })
+
+    // Create an array we can mutate with new articles during the loop to check for same-batch duplicates
+    const currentBatchArticles = [...potentialDuplicates]
+
+    // 3. Pre-analyze content to gather all potential CVEs for one bulk lookup
+    const preAnalyses = scrapedArticles.map((scraped) => ({
+      scraped,
+      analysis: analyzeArticleContent(scraped.title, scraped.summary, scraped.content)
+    }))
+
+    const allCveIds = Array.from(new Set(
+      preAnalyses.flatMap(({ analysis }) => analysis.cves.map((c) => c.cveId))
+    ))
+
+    // Fetch all existing CVEs in one query
+    const existingCveRecords = await db.cve.findMany({
+      where: { cveId: { in: allCveIds } },
+    })
+
+    // Map to keep track of CVE records (both existing and newly created in this batch)
+    const cveRecordMap = new Map(existingCveRecords.map((cve) => [cve.cveId, cve]))
+
+    // Process each scraped article
+    for (const { scraped, analysis } of preAnalyses) {
+      try {
+        // Check for duplicates by URL from pre-fetched set
+        if (existingUrlSet.has(scraped.url)) {
           console.log(`Article already exists: ${scraped.title}`)
           continue
         }
 
-        // Check for content duplicates (similar articles from different sources)
-        const potentialDuplicates = await db.securityArticle.findMany({
-          take: 10,
-          orderBy: { publishedAt: 'desc' },
-        })
-
-        const isDuplicate = potentialDuplicates.some(existing =>
+        // Check for content duplicates (similar articles from different sources) using the evolving batch
+        const isDuplicate = currentBatchArticles.some(existing =>
           isDuplicateArticle(
             existing.title,
             existing.summary ?? undefined,
@@ -66,9 +94,6 @@ export async function POST(request: NextRequest) {
           console.log(`Duplicate article detected: ${scraped.title}`)
           continue
         }
-
-        // Analyze article content for CVEs and severity
-        const analysis = analyzeArticleContent(scraped.title, scraped.summary, scraped.content)
 
         // Generate content hash
         const contentHash = generateContentHash(`${scraped.title} ${scraped.summary || ''}`)
@@ -91,19 +116,17 @@ export async function POST(request: NextRequest) {
 
         console.log(`Created article: ${article.title}`)
 
+        // Update in-memory collections so subsequent articles in this batch are aware
+        existingUrlSet.add(scraped.url)
+        currentBatchArticles.unshift({ title: scraped.title, summary: scraped.summary ?? null })
+
         // Create or link CVEs
         for (const cve of analysis.cves) {
           try {
-            // Check if CVE already exists
-            const existingCve = await db.cve.findUnique({
-              where: { cveId: cve.cveId },
-            })
+            // Check if CVE already exists in our map
+            let cveRecord = cveRecordMap.get(cve.cveId)
 
-            let cveRecord
-            if (existingCve) {
-              // Link existing CVE to this article
-              cveRecord = existingCve
-            } else {
+            if (!cveRecord) {
               // Create new CVE
               cveRecord = await db.cve.create({
                 data: {
@@ -114,6 +137,9 @@ export async function POST(request: NextRequest) {
               })
               newCvesCount++
               console.log(`Created CVE: ${cve.cveId}`)
+
+              // Add to map so subsequent articles in this batch use the existing record
+              cveRecordMap.set(cve.cveId, cveRecord)
             }
 
             // Link CVE to article through the relation
