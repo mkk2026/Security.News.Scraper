@@ -33,26 +33,44 @@ export async function POST(request: NextRequest) {
     let newArticlesCount = 0
     let newCvesCount = 0
 
+    // Pre-fetch existing data to prevent N+1 queries
+    const scrapedUrls = scrapedArticles.map(a => a.url)
+    const existingArticles = await db.securityArticle.findMany({
+      where: { url: { in: scrapedUrls } },
+      select: { url: true }
+    })
+    const existingUrlSet = new Set(existingArticles.map(a => a.url))
+
+    const potentialDuplicates = await db.securityArticle.findMany({
+      take: 50,
+      orderBy: { publishedAt: 'desc' },
+      select: { title: true, summary: true }
+    })
+
+    // Pre-fetch all CVEs that might be mentioned
+    // First, analyze all articles to find which CVEs we need
+    const allAnalyses = scrapedArticles.map(scraped => ({
+      scraped,
+      analysis: analyzeArticleContent(scraped.title, scraped.summary, scraped.content)
+    }))
+
+    const allCveIds = [...new Set(allAnalyses.flatMap(a => a.analysis.cves.map(c => c.cveId)))]
+    const existingCves = await db.cve.findMany({
+      where: { cveId: { in: allCveIds } },
+      select: { cveId: true }
+    })
+    const existingCvesSet = new Set(existingCves.map(c => c.cveId))
+
     // Process each scraped article
-    for (const scraped of scrapedArticles) {
+    for (const { scraped, analysis } of allAnalyses) {
       try {
         // Check for duplicates by URL
-        const existingArticle = await db.securityArticle.findUnique({
-          where: { url: scraped.url },
-          include: { cves: true },
-        })
-
-        if (existingArticle) {
+        if (existingUrlSet.has(scraped.url)) {
           console.log(`Article already exists: ${scraped.title}`)
           continue
         }
 
         // Check for content duplicates (similar articles from different sources)
-        const potentialDuplicates = await db.securityArticle.findMany({
-          take: 10,
-          orderBy: { publishedAt: 'desc' },
-        })
-
         const isDuplicate = potentialDuplicates.some(existing =>
           isDuplicateArticle(
             existing.title,
@@ -67,13 +85,10 @@ export async function POST(request: NextRequest) {
           continue
         }
 
-        // Analyze article content for CVEs and severity
-        const analysis = analyzeArticleContent(scraped.title, scraped.summary, scraped.content)
-
         // Generate content hash
         const contentHash = generateContentHash(`${scraped.title} ${scraped.summary || ''}`)
 
-        // Create article
+        // Create article with its CVEs in a single query
         const article = await db.securityArticle.create({
           data: {
             url: scraped.url,
@@ -86,49 +101,33 @@ export async function POST(request: NextRequest) {
             severityScore: analysis.severityScore,
             severityLevel: analysis.severityLevel,
             contentHash,
+            cves: {
+              connectOrCreate: analysis.cves.map(cve => {
+                const isNew = !existingCvesSet.has(cve.cveId)
+                if (isNew) {
+                  newCvesCount++
+                  existingCvesSet.add(cve.cveId)
+                  console.log(`Created CVE: ${cve.cveId}`)
+                }
+                return {
+                  where: { cveId: cve.cveId },
+                  create: {
+                    cveId: cve.cveId,
+                    cvssScore: cve.cvssScore,
+                    severity: cve.severity,
+                  }
+                }
+              })
+            }
           },
         })
 
         console.log(`Created article: ${article.title}`)
 
-        // Create or link CVEs
-        for (const cve of analysis.cves) {
-          try {
-            // Check if CVE already exists
-            const existingCve = await db.cve.findUnique({
-              where: { cveId: cve.cveId },
-            })
-
-            let cveRecord
-            if (existingCve) {
-              // Link existing CVE to this article
-              cveRecord = existingCve
-            } else {
-              // Create new CVE
-              cveRecord = await db.cve.create({
-                data: {
-                  cveId: cve.cveId,
-                  cvssScore: cve.cvssScore,
-                  severity: cve.severity,
-                },
-              })
-              newCvesCount++
-              console.log(`Created CVE: ${cve.cveId}`)
-            }
-
-            // Link CVE to article through the relation
-            await db.securityArticle.update({
-              where: { id: article.id },
-              data: {
-                cves: {
-                  connect: { id: cveRecord.id },
-                },
-              },
-            })
-          } catch (cveError) {
-            console.error(`Error processing CVE ${cve.cveId}:`, cveError)
-          }
-        }
+        // Update caches for next iterations in the same batch
+        existingUrlSet.add(scraped.url)
+        potentialDuplicates.unshift({ title: scraped.title, summary: scraped.summary || null })
+        if (potentialDuplicates.length > 50) potentialDuplicates.pop()
 
         newArticlesCount++
       } catch (articleError) {

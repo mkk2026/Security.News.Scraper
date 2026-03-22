@@ -23,3 +23,7 @@
 ## 2025-02-22 - [Optimized Text Rendering]
 **Learning:** Using `dangerouslySetInnerHTML` with complex regex replacement for highlighting (e.g., `highlightCves`) is expensive (approx. 7ms/call vs 0.3ms/check).
 **Action:** Implement a fast pre-check (e.g., `hasCves` using `regex.test()`) to conditionally bypass expensive rendering paths when the data doesn't require it.
+
+## 2024-05-17 - Eliminate N+1 Queries in Batch Processing
+**Learning:** In batch scripts like the web scraper, executing multiple Prisma queries (`findUnique`, `findMany`) inside loops per-item causes significant N+1 query bottlenecks. Furthermore, inserting related objects in subsequent inner loops instead of using nested writes creates excessive roundtrips to the database.
+**Action:** Optimize batch creations by identifying necessary queries, pre-fetching the required data into in-memory structures (like `Set` or `Map`) before the loop, and updating these caches synchronously inside the loop. Utilize Prisma's `connectOrCreate` inside nested writes to drastically reduce the number of discrete database transactions.
