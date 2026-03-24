@@ -23,3 +23,11 @@
 ## 2025-02-22 - [Optimized Text Rendering]
 **Learning:** Using `dangerouslySetInnerHTML` with complex regex replacement for highlighting (e.g., `highlightCves`) is expensive (approx. 7ms/call vs 0.3ms/check).
 **Action:** Implement a fast pre-check (e.g., `hasCves` using `regex.test()`) to conditionally bypass expensive rendering paths when the data doesn't require it.
+
+## 2025-03-24 - [Set Operations Performance]
+**Learning:** Performing Set operations (like intersection) in TypeScript/JavaScript using the array spread operator (`[...set]`) to create intermediate arrays is slow and memory-intensive, leading to `O(N)` allocations.
+**Action:** When performing Set intersections, avoid intermediate array creation. Iterate directly over the smaller Set using a `for` loop to check for inclusion (`set2.has(item)`), keeping memory overhead minimal and improving execution speed significantly.
+
+## 2025-03-24 - [Jaccard Similarity Short-circuit]
+**Learning:** Checking whether two long strings are duplicates by computing full cryptographic hashes or set-based Jaccard similarity is computationally expensive.
+**Action:** Implement early exits before expensive operations. For similarity checking, check for exact equality first. Additionally, check the length ratio of the strings; if the ratio is less than the threshold (`minLen / maxLen < threshold * 0.5`), the strings cannot be similar enough to meet the threshold, safely bypassing expensive logic.
