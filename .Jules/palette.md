@@ -23,3 +23,7 @@
 ## 2026-10-26 - Clearable Search Inputs
 **Learning:** Search inputs without a quick reset mechanism force users to manually delete text, which is tedious on mobile.
 **Action:** Always include a conditional "Clear" button (X icon) inside the input wrapper when text is present, ensuring `aria-label` is set for screen readers.
+
+## 2026-10-27 - Keyboard Shortcuts for Search
+**Learning:** Interactive elements with keyboard shortcuts must dynamically set the `aria-keyshortcuts` attribute based on the OS modifier (e.g., `Meta+K` vs `Control+K` using `navigator.platform`) instead of being hardcoded, to correctly announce the shortcut to assistive technology. Moreover, conditionally rendering OS-specific hints requires delaying rendering using an `isMounted` state pattern to avoid SSR hydration mismatches, and visual overlays should use `pointer-events-none` to allow clicking through the hint to focus the underlying input.
+**Action:** Always dynamically detect OS with an `isMounted` guard for shortcut keys, use `aria-keyshortcuts`, and add `pointer-events-none` to any overlay hints inside input wrappers.
