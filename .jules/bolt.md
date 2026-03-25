@@ -23,3 +23,7 @@
 ## 2025-02-22 - [Optimized Text Rendering]
 **Learning:** Using `dangerouslySetInnerHTML` with complex regex replacement for highlighting (e.g., `highlightCves`) is expensive (approx. 7ms/call vs 0.3ms/check).
 **Action:** Implement a fast pre-check (e.g., `hasCves` using `regex.test()`) to conditionally bypass expensive rendering paths when the data doesn't require it.
+
+## 2025-03-25 - [Fast Pre-filters and Avoiding Set Spread Operators]
+**Learning:** When comparing long strings for duplication or similarity (e.g., article scraping), performing Set operations using the array spread operator (`[...set]`) to create intermediate arrays causes O(N) memory allocations and slows down execution.
+**Action:** Implement fast pre-filters like length ratio comparisons to short-circuit and bypass expensive set-based similarity calculations. Iterating directly over the smaller Set and using `.has()` on the larger Set prevents intermediate array allocation and significantly improves execution speed.
