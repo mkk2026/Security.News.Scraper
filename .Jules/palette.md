@@ -23,3 +23,7 @@
 ## 2026-10-26 - Clearable Search Inputs
 **Learning:** Search inputs without a quick reset mechanism force users to manually delete text, which is tedious on mobile.
 **Action:** Always include a conditional "Clear" button (X icon) inside the input wrapper when text is present, ensuring `aria-label` is set for screen readers.
+
+## 2026-10-27 - OS-Specific Keyboard Shortcuts and Hydration
+**Learning:** Adding global keyboard shortcuts (like `Cmd+K` vs `Ctrl+K`) requires dynamic OS checking (`navigator.platform`). Doing this on the server causes hydration mismatches, and visual hints block underlying inputs if not styled properly.
+**Action:** Always use an `isMounted` state inside `useEffect` before rendering OS-specific visual hints (`<kbd>`) or applying `aria-keyshortcuts`. Furthermore, ensure the wrapper for visual overlays uses `pointer-events-none` so it doesn't block click events on the input below.
