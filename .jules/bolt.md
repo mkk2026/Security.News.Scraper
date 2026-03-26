@@ -23,3 +23,11 @@
 ## 2025-02-22 - [Optimized Text Rendering]
 **Learning:** Using `dangerouslySetInnerHTML` with complex regex replacement for highlighting (e.g., `highlightCves`) is expensive (approx. 7ms/call vs 0.3ms/check).
 **Action:** Implement a fast pre-check (e.g., `hasCves` using `regex.test()`) to conditionally bypass expensive rendering paths when the data doesn't require it.
+
+## 2025-02-22 - [Jaccard Similarity and Object Creation]
+**Learning:** Using the spread operator on a `Set` to create intermediate arrays (`new Set([...set1].filter(x => set2.has(x)))`) causes O(N) array allocation overhead and memory garbage. Set logic shouldn't coerce to arrays.
+**Action:** Iterate directly over the smaller `Set` when calculating intersection size, and use mathematical identities to calculate union size without creating a `Set`.
+
+## 2025-02-22 - [Similarity Pre-filtering]
+**Learning:** Checking for exact duplicate articles runs expensive cryptographic hashes and Jaccard similarity loops. Often the articles are radically different lengths, wasting computation to compare them.
+**Action:** Implement fast pre-filters. If the length ratio between two string is less than 0.5 or greater than 2.0, bypass similarity and hash checks completely.
