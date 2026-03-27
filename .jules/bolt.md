@@ -23,3 +23,7 @@
 ## 2025-02-22 - [Optimized Text Rendering]
 **Learning:** Using `dangerouslySetInnerHTML` with complex regex replacement for highlighting (e.g., `highlightCves`) is expensive (approx. 7ms/call vs 0.3ms/check).
 **Action:** Implement a fast pre-check (e.g., `hasCves` using `regex.test()`) to conditionally bypass expensive rendering paths when the data doesn't require it.
+
+## 2025-02-23 - [Date Parsing in Loops]
+**Learning:** Parsing ISO 8601 date strings via `new Date(dateString)` inside array `.sort()` comparators creates `O(N log N)` transient `Date` objects, creating unnecessary memory pressure and CPU overhead during GC.
+**Action:** When sorting arrays by ISO 8601 date strings, utilize fast JS string comparisons (e.g., `a > b ? 1 : a < b ? -1 : 0`), as lexicographical order matches chronological order for this format.
