@@ -23,3 +23,7 @@
 ## 2026-10-26 - Clearable Search Inputs
 **Learning:** Search inputs without a quick reset mechanism force users to manually delete text, which is tedious on mobile.
 **Action:** Always include a conditional "Clear" button (X icon) inside the input wrapper when text is present, ensuring `aria-label` is set for screen readers.
+
+## 2026-10-27 - Keyboard Shortcuts for Search
+**Learning:** Users expect global search inputs to be accessible via standard OS shortcuts (Cmd+K / Ctrl+K). The visual hint must dynamically reflect the user's OS (`navigator.platform`) while avoiding SSR hydration mismatches using an `isMounted` state.
+**Action:** Implement `useEffect` for keyboard event listeners, use an `isMounted` check to conditionally render OS-specific hints (`⌘K` vs `Ctrl K`), and dynamically set `aria-keyshortcuts` to improve accessibility without triggering SSR warnings.
