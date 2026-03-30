@@ -23,3 +23,7 @@
 ## 2025-02-22 - [Optimized Text Rendering]
 **Learning:** Using `dangerouslySetInnerHTML` with complex regex replacement for highlighting (e.g., `highlightCves`) is expensive (approx. 7ms/call vs 0.3ms/check).
 **Action:** Implement a fast pre-check (e.g., `hasCves` using `regex.test()`) to conditionally bypass expensive rendering paths when the data doesn't require it.
+
+## 2025-02-23 - [Optimized Set Operations & String Comparisons]
+**Learning:** Intermediate array allocations using spread syntax `[...set]` during Jaccard similarity Set intersections and computing SHA-256 hashes for string comparison are significant bottlenecks, particularly in N^2 loops like deduplication.
+**Action:** Optimize Set intersection by iterating over the smaller set and checking inclusion in the larger one. Replace intermediate array allocations by mathematically deducing union size. For string comparisons, implement fast length-ratio checks and direct referential matches to short-circuit before relying on expensive cryptographic hashing.
