@@ -23,3 +23,7 @@
 ## 2025-02-22 - [Optimized Text Rendering]
 **Learning:** Using `dangerouslySetInnerHTML` with complex regex replacement for highlighting (e.g., `highlightCves`) is expensive (approx. 7ms/call vs 0.3ms/check).
 **Action:** Implement a fast pre-check (e.g., `hasCves` using `regex.test()`) to conditionally bypass expensive rendering paths when the data doesn't require it.
+
+## 2024-05-24 - Optimize Set similarity logic and String duplication logic
+**Learning:** For sets that are small to medium sized, avoiding spread operators when constructing unions/intersections avoids costly garbage collection allocations, and the inclusion-exclusion principle is computationally cheaper than calculating mathematical unions using `new Set()`. String checks also are usually faster than generating hex digests and Jaccard similarity metrics if the data formats differ or match up entirely immediately.
+**Action:** Always pre-flight checks of identical string values and relative length checks when comparing sets/strings. For set operations in JS, loop over the smaller set manually and increment sizes rather than running filters that create arrays to turn into Sets.
