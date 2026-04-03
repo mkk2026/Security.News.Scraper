@@ -23,3 +23,7 @@
 ## 2026-10-26 - Clearable Search Inputs
 **Learning:** Search inputs without a quick reset mechanism force users to manually delete text, which is tedious on mobile.
 **Action:** Always include a conditional "Clear" button (X icon) inside the input wrapper when text is present, ensuring `aria-label` is set for screen readers.
+
+## 2026-10-27 - Keyboard Shortcuts & SSR Mismatches
+**Learning:** Adding OS-specific keyboard shortcuts (e.g., ⌘K for Mac, Ctrl K for Windows) can cause SSR hydration mismatches if not handled properly. Also, `aria-keyshortcuts` should dynamically reflect the correct modifier key.
+**Action:** Use an `isMounted` state pattern to delay rendering OS-specific visual hints. Ensure keyboard event listeners check `e.metaKey || e.ctrlKey` and dynamically set the `aria-keyshortcuts` attribute based on the OS.
