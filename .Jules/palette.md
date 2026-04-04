@@ -23,3 +23,7 @@
 ## 2026-10-26 - Clearable Search Inputs
 **Learning:** Search inputs without a quick reset mechanism force users to manually delete text, which is tedious on mobile.
 **Action:** Always include a conditional "Clear" button (X icon) inside the input wrapper when text is present, ensuring `aria-label` is set for screen readers.
+
+## 2025-04-03 - Added Search Keyboard Shortcut and Handled SSR Hydration Mismatches
+**Learning:** When conditionally rendering OS-specific UI elements (like `<kbd>⌘K</kbd>` vs `<kbd>Ctrl K</kbd>` shortcuts using `navigator.platform`), the initial server-side render does not have access to the client's `navigator` object. This causes a React hydration mismatch if the server renders one thing and the client immediately renders another based on the OS.
+**Action:** Use an `isMounted` state pattern (delaying rendering until `useEffect` sets `isMounted` to true) for OS-specific UI hints. Also apply this to accessibility attributes like `aria-keyshortcuts` to ensure the correct OS modifier (e.g., `Meta+K` vs `Control+K`) is dynamically set and announced by screen readers without hydration errors. Explicit `typeof window !== 'undefined'` checks are redundant when placed inside `useEffect` or conditionally rendered with `isMounted`.
