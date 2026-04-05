@@ -23,3 +23,7 @@
 ## 2025-02-22 - [Optimized Text Rendering]
 **Learning:** Using `dangerouslySetInnerHTML` with complex regex replacement for highlighting (e.g., `highlightCves`) is expensive (approx. 7ms/call vs 0.3ms/check).
 **Action:** Implement a fast pre-check (e.g., `hasCves` using `regex.test()`) to conditionally bypass expensive rendering paths when the data doesn't require it.
+
+## 2025-04-05 - [Set Operations Memory Optimization]
+**Learning:** Performing Set operations (like intersection or union) in TypeScript/JavaScript using array spread syntax (`[...set]`) and intermediate Set allocations creates O(N) memory allocations per operation. This is especially problematic in tight loops like scraping deduplication, leading to high memory usage and GC pauses.
+**Action:** When calculating Set sizes (e.g., for Jaccard Similarity), avoid using array spreads and intermediate Set creation. Instead, compute intersection size by iterating directly over the smaller Set, and compute union size mathematically using the inclusion-exclusion principle (`set1.size + set2.size - intersectionSize`).
