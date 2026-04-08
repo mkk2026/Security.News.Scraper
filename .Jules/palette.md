@@ -23,3 +23,7 @@
 ## 2026-10-26 - Clearable Search Inputs
 **Learning:** Search inputs without a quick reset mechanism force users to manually delete text, which is tedious on mobile.
 **Action:** Always include a conditional "Clear" button (X icon) inside the input wrapper when text is present, ensuring `aria-label` is set for screen readers.
+
+## 2026-10-27 - Cross-Platform Keyboard Shortcuts & Hydration
+**Learning:** Hardcoding cross-platform keyboard shortcuts (e.g., `⌘K` / `Ctrl K`) and their corresponding `aria-keyshortcuts` attributes causes Server-Side Rendering (SSR) hydration mismatches if the server and client OS differ. Additionally, `navigator.platform` may not reliably reflect the OS during Playwright tests depending on the user agent simulated.
+**Action:** Use an `isMounted` state pattern to delay rendering OS-specific visual hints (`<kbd>`) and dynamically setting `aria-keyshortcuts` until after the component mounts. Ensure keyboard event listeners robustly check `(e.metaKey || e.ctrlKey)` and handle case sensitivity with `e.key.toLowerCase()`.
