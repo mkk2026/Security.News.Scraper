@@ -23,3 +23,7 @@
 ## 2025-02-22 - [Optimized Text Rendering]
 **Learning:** Using `dangerouslySetInnerHTML` with complex regex replacement for highlighting (e.g., `highlightCves`) is expensive (approx. 7ms/call vs 0.3ms/check).
 **Action:** Implement a fast pre-check (e.g., `hasCves` using `regex.test()`) to conditionally bypass expensive rendering paths when the data doesn't require it.
+
+## 2025-04-09 - [Optimized Set Operations and String Similarity Pre-filters]
+**Learning:** Computing Jaccard similarity between long strings requires expensive Set operations and cryptographic hashing. The array spread operator (`[...set]`) for intersection and union allocates unnecessary intermediate arrays, while missing early exits mean hashing runs even for completely dissimilar strings.
+**Action:** Implemented fast pre-filters (exact referential match and length ratio checks) to short-circuit expensive hashing and Set calculations. In Set operations, iterate over the smaller Set to avoid intermediate array allocation, and use the inclusion-exclusion principle (`set1.size + set2.size - intersectionSize`) for O(1) union size calculation.
