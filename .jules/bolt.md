@@ -23,3 +23,7 @@
 ## 2025-02-22 - [Optimized Text Rendering]
 **Learning:** Using `dangerouslySetInnerHTML` with complex regex replacement for highlighting (e.g., `highlightCves`) is expensive (approx. 7ms/call vs 0.3ms/check).
 **Action:** Implement a fast pre-check (e.g., `hasCves` using `regex.test()`) to conditionally bypass expensive rendering paths when the data doesn't require it.
+
+## 2025-02-22 - [Jaccard Similarity Optimization & Unsafe Pre-filters]
+**Learning:** Jaccard similarity between two sets using `[...set].filter()` creates intermediate arrays and involves O(N) memory allocation per call. Using a character length ratio as a pre-filter for word-based Jaccard similarity is unsafe, because character length is not reliably proportional to word count (e.g., long tokens/URLs vs short words).
+**Action:** Replace `[...set].filter()` with a loop iterating over the smaller set to find the intersection size, and use the inclusion-exclusion principle (`set1.size + set2.size - intersectionSize`) to find the union size mathematically. Never use character length ratios to pre-filter word-set based similarity calculations.
