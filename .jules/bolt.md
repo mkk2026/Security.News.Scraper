@@ -23,3 +23,7 @@
 ## 2025-02-22 - [Optimized Text Rendering]
 **Learning:** Using `dangerouslySetInnerHTML` with complex regex replacement for highlighting (e.g., `highlightCves`) is expensive (approx. 7ms/call vs 0.3ms/check).
 **Action:** Implement a fast pre-check (e.g., `hasCves` using `regex.test()`) to conditionally bypass expensive rendering paths when the data doesn't require it.
+
+## 2026-04-11 - Avoid intermediate arrays for Set operations
+**Learning:** When calculating Set union and intersection in JS/TS, avoid creating intermediate arrays (e.g. `[...set]`) or allocating new Sets.
+**Action:** Use the inclusion-exclusion principle (`set1.size + set2.size - intersectionSize`) to mathematically determine union size and iterate over the smaller Set for intersection count to reduce memory overhead and CPU cycles.
