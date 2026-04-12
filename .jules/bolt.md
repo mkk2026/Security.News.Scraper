@@ -23,3 +23,7 @@
 ## 2025-02-22 - [Optimized Text Rendering]
 **Learning:** Using `dangerouslySetInnerHTML` with complex regex replacement for highlighting (e.g., `highlightCves`) is expensive (approx. 7ms/call vs 0.3ms/check).
 **Action:** Implement a fast pre-check (e.g., `hasCves` using `regex.test()`) to conditionally bypass expensive rendering paths when the data doesn't require it.
+
+## 2025-02-23 - [Optimized Date Sorting]
+**Learning:** Performance optimization: When sorting arrays by ISO 8601 date strings, using string comparison (lexicographical sort) is significantly faster than parsing dates using `new Date()` because it avoids unnecessary object creation and reduces CPU overhead. Operators like `<` or `>` are slightly faster than `localeCompare`.
+**Action:** Use string comparison operators (`<`, `>`) to sort arrays based on ISO 8601 date strings.
