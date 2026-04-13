@@ -1,4 +1,4 @@
-import { timingSafeEqual } from 'crypto';
+import { timingSafeEqual, createHash } from 'crypto';
 
 /**
  * Validates the API request using a Bearer token.
@@ -20,14 +20,13 @@ export function validateApiRequest(req: Request): boolean {
   }
 
   try {
-    const tokenBuffer = Buffer.from(token);
-    const secretBuffer = Buffer.from(secret);
+    // Hash both tokens to prevent timing attacks related to length checking.
+    // crypto.timingSafeEqual requires buffers of the same length, but doing an early return
+    // on length mismatch leaks the expected token's length. Hashing standardizes the length.
+    const expectedHash = createHash('sha256').update(secret).digest();
+    const providedHash = createHash('sha256').update(token).digest();
 
-    if (tokenBuffer.length !== secretBuffer.length) {
-      return false;
-    }
-
-    return timingSafeEqual(tokenBuffer, secretBuffer);
+    return timingSafeEqual(providedHash, expectedHash);
   } catch (error) {
     console.error('Error validating API token:', error);
     return false;
