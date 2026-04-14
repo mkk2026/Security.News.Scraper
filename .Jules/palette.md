@@ -23,3 +23,7 @@
 ## 2026-10-26 - Clearable Search Inputs
 **Learning:** Search inputs without a quick reset mechanism force users to manually delete text, which is tedious on mobile.
 **Action:** Always include a conditional "Clear" button (X icon) inside the input wrapper when text is present, ensuring `aria-label` is set for screen readers.
+
+## 2024-04-14 - Keyboard Shortcut OS Detection and SSR hydration
+**Learning:** When implementing keyboard shortcuts (like ⌘K vs Ctrl+K) in a Next.js environment, checking `navigator.platform` directly during render causes Server-Side Rendering (SSR) hydration mismatches because `navigator` is undefined on the server.
+**Action:** Use an `isMounted` state pattern (delaying rendering until `useEffect` sets `isMounted` to true) to safely determine and render OS-specific UI elements. Additionally, `aria-keyshortcuts` must be dynamically set based on the OS modifier to properly announce the correct shortcut to assistive technology.
