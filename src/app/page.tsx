@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, useMemo } from 'react'
+import { useState, useEffect, useMemo, useRef } from 'react'
 import {
   Shield,
   AlertTriangle,
@@ -54,6 +54,10 @@ export default function SecurityDashboard() {
   const [lastUpdated, setLastUpdated] = useState<string | null>(null)
   const [activeTab, setActiveTab] = useState('all')
 
+  const searchInputRef = useRef<HTMLInputElement>(null)
+  const [isMac, setIsMac] = useState(false)
+  const [isMounted, setIsMounted] = useState(false)
+
   const fetchArticles = async () => {
     setLoading(true)
     try {
@@ -100,6 +104,17 @@ export default function SecurityDashboard() {
 
   useEffect(() => {
     fetchArticles()
+    setIsMounted(true)
+    setIsMac(navigator.platform.toUpperCase().indexOf('MAC') >= 0)
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
+        e.preventDefault()
+        searchInputRef.current?.focus()
+      }
+    }
+    document.addEventListener('keydown', handleKeyDown)
+    return () => document.removeEventListener('keydown', handleKeyDown)
   }, [])
 
   const baseFilteredArticles = useMemo(() => {
@@ -346,12 +361,19 @@ export default function SecurityDashboard() {
                     <div className="relative group">
                       <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 h-5 w-5 text-slate-400 group-focus-within:text-primary transition-colors pointer-events-none" />
                       <Input
+                        ref={searchInputRef}
                         aria-label="Search articles, CVEs, or software"
+                        aria-keyshortcuts={isMounted ? (isMac ? 'Meta+K' : 'Control+K') : undefined}
                         placeholder="Search articles, CVEs, or software..."
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
-                        className="pl-12 pr-12 h-12 bg-slate-50 dark:bg-slate-800/50 border-slate-200 dark:border-slate-700 focus:ring-2 focus:ring-primary/20 transition-all"
+                        className="pl-12 pr-16 h-12 bg-slate-50 dark:bg-slate-800/50 border-slate-200 dark:border-slate-700 focus:ring-2 focus:ring-primary/20 transition-all"
                       />
+                      {!searchQuery && isMounted && (
+                        <kbd className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 hidden h-6 select-none items-center gap-1 rounded border border-slate-200 bg-slate-100 px-1.5 font-mono text-[10px] font-medium text-slate-500 opacity-100 sm:flex dark:border-slate-700 dark:bg-slate-800 dark:text-slate-400">
+                          <span className="text-xs">{isMac ? '⌘' : 'Ctrl'}</span>K
+                        </kbd>
+                      )}
                       {searchQuery && (
                         <button
                           onClick={() => setSearchQuery('')}
