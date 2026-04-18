@@ -23,3 +23,7 @@
 ## 2025-02-22 - [Optimized Text Rendering]
 **Learning:** Using `dangerouslySetInnerHTML` with complex regex replacement for highlighting (e.g., `highlightCves`) is expensive (approx. 7ms/call vs 0.3ms/check).
 **Action:** Implement a fast pre-check (e.g., `hasCves` using `regex.test()`) to conditionally bypass expensive rendering paths when the data doesn't require it.
+
+## 2026-04-18 - [Set Allocation Optimization]
+**Learning:** When performing Set intersection or union, using spread operators `[...set]` inside `new Set()` causes unnecessary array allocations and O(N) operations.
+**Action:** Use the inclusion-exclusion principle mathematically for union size (`|A| + |B| - |A ∩ B|`), and iterate directly over the smaller Set to compute intersection size to avoid allocating new Set objects entirely when only size is needed.
