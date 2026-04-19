@@ -23,3 +23,11 @@
 ## 2025-02-22 - [Optimized Text Rendering]
 **Learning:** Using `dangerouslySetInnerHTML` with complex regex replacement for highlighting (e.g., `highlightCves`) is expensive (approx. 7ms/call vs 0.3ms/check).
 **Action:** Implement a fast pre-check (e.g., `hasCves` using `regex.test()`) to conditionally bypass expensive rendering paths when the data doesn't require it.
+
+## 2026-04-19 - [Set Allocation Overhead in JS]
+**Learning:** Performing Set operations (intersection/union) in JS by spreading Sets into arrays (e.g. `new Set([...set1].filter(x => set2.has(x)))`) creates intermediate O(N) array allocations and garbage collection pressure, severely impacting performance in hot loops (like Jaccard similarity in scrapers). Furthermore, allocating a new `Set` object simply to measure its  for a union operation is unnecessary overhead.
+**Action:** Always optimize Set intersection by explicitly finding the smaller Set and iterating over it to manually count or collect matches. For Set unions where only the size is needed, mathematically derive it using the inclusion-exclusion principle (`set1.size + set2.size - intersectionSize`) to completely avoid O(N) memory allocations.
+
+## 2025-02-22 - [Set Allocation Overhead in JS]
+**Learning:** Performing Set operations (intersection/union) in JS by spreading Sets into arrays (e.g. `new Set([...set1].filter(x => set2.has(x)))`) creates intermediate O(N) array allocations and garbage collection pressure, severely impacting performance in hot loops (like Jaccard similarity in scrapers). Furthermore, allocating a new `Set` object simply to measure its `.size` for a union operation is unnecessary overhead.
+**Action:** Always optimize Set intersection by explicitly finding the smaller Set and iterating over it to manually count or collect matches. For Set unions where only the size is needed, mathematically derive it using the inclusion-exclusion principle (`set1.size + set2.size - intersectionSize`) to completely avoid O(N) memory allocations.
