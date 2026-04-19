@@ -27,3 +27,8 @@
 **Vulnerability:** Webhook notifications were vulnerable to SSRF because `fetch` automatically follows redirects, allowing attackers to bypass initial URL validation by redirecting to an internal IP (e.g., `127.0.0.1`).
 **Learning:** Initial URL validation is insufficient against sophisticated SSRF attacks involving redirects (TOCTOU). `fetch` API in Node/Bun does not offer native "safe redirect" handling.
 **Prevention:** Implement a custom `safeFetch` wrapper that handles redirects manually (`redirect: 'manual'`) and validates each intermediate URL against the security policy before following.
+
+## 2026-02-08 - Length Leakage in API Authentication
+**Vulnerability:** The API token validation in `src/lib/auth.ts` returned early if the token length didn't match the secret length (`tokenBuffer.length !== secretBuffer.length`), creating a length leakage timing attack where an attacker could deduce the secret's exact length.
+**Learning:** Early returns based on length in authentication comparisons defeat the purpose of `timingSafeEqual`, as the time taken reveals length information before the safe comparison even occurs.
+**Prevention:** To safely compare strings/buffers of unknown or variable length using `timingSafeEqual`, first hash both inputs (e.g., using SHA-256) so they are always a consistent, matching length before comparison.
