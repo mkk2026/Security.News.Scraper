@@ -23,3 +23,7 @@
 ## 2026-10-26 - Clearable Search Inputs
 **Learning:** Search inputs without a quick reset mechanism force users to manually delete text, which is tedious on mobile.
 **Action:** Always include a conditional "Clear" button (X icon) inside the input wrapper when text is present, ensuring `aria-label` is set for screen readers.
+
+## 2026-10-27 - Dynamic Keyboard Shortcuts and Accessibility
+**Learning:** Hardcoding `aria-keyshortcuts` (e.g., to `Control+K`) or the visible keyboard hint on multi-platform apps creates a confusing experience for users on different OS environments (like macOS, where `Meta+K` is expected).
+**Action:** When adding keyboard shortcuts, dynamically detect the OS (e.g., using `navigator.platform`) to set both the visible modifier key hint (like `⌘` or `Ctrl`) and the semantic `aria-keyshortcuts` attribute correctly.
