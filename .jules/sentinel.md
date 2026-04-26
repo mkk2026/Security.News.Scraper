@@ -27,3 +27,8 @@
 **Vulnerability:** Webhook notifications were vulnerable to SSRF because `fetch` automatically follows redirects, allowing attackers to bypass initial URL validation by redirecting to an internal IP (e.g., `127.0.0.1`).
 **Learning:** Initial URL validation is insufficient against sophisticated SSRF attacks involving redirects (TOCTOU). `fetch` API in Node/Bun does not offer native "safe redirect" handling.
 **Prevention:** Implement a custom `safeFetch` wrapper that handles redirects manually (`redirect: 'manual'`) and validates each intermediate URL against the security policy before following.
+
+## 2026-04-26 - SSRF Risk in External Feed Scraper
+**Vulnerability:** \`src/lib/scrapers/web-scraper.ts\` used the native \`fetch\` API for retrieving RSS feeds, exposing the system to SSRF if a feed domain is compromised and redirects to an internal IP.
+**Learning:** Native \`fetch\` transparently follows redirects, making it unsafe for outbound requests to external domains, even if they are hardcoded.
+**Prevention:** Always use a hardened fetch wrapper (\`safeFetch\`) that validates every intermediate URL for all outbound requests.
