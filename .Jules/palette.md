@@ -23,3 +23,7 @@
 ## 2026-10-26 - Clearable Search Inputs
 **Learning:** Search inputs without a quick reset mechanism force users to manually delete text, which is tedious on mobile.
 **Action:** Always include a conditional "Clear" button (X icon) inside the input wrapper when text is present, ensuring `aria-label` is set for screen readers.
+
+## 2026-02-06 - Dynamic Keyboard Shortcuts
+**Learning:** Keyboard shortcuts must dynamically set the `aria-keyshortcuts` attribute based on OS modifiers (e.g., `Meta+K` vs `Control+K`) to correctly announce them to assistive technology. Using a `useEffect` prevents SSR hydration mismatches.
+**Action:** Always initialize modifier state with an empty string and dynamically update it inside `useEffect`.
