@@ -23,3 +23,7 @@
 ## 2025-02-22 - [Optimized Text Rendering]
 **Learning:** Using `dangerouslySetInnerHTML` with complex regex replacement for highlighting (e.g., `highlightCves`) is expensive (approx. 7ms/call vs 0.3ms/check).
 **Action:** Implement a fast pre-check (e.g., `hasCves` using `regex.test()`) to conditionally bypass expensive rendering paths when the data doesn't require it.
+
+## 2025-05-03 - [Set Operations Optimization]
+**Learning:** When comparing long strings for duplication or similarity (e.g., article scraping), implement fast pre-filters like exact referential matches to short-circuit expensive calculations. When performing Set operations (intersection/union) for text similarity calculations, using array spread operators (`[...set]`) creates unnecessary intermediate O(N) memory allocations. Furthermore, calculating a union Set just to get its size is inefficient.
+**Action:** Iterate directly over the smaller Set for intersections to avoid memory allocation, and use the mathematical inclusion-exclusion principle (`set1.size + set2.size - intersectionSize`) to determine union size.
