@@ -23,3 +23,7 @@
 ## 2025-02-22 - [Optimized Text Rendering]
 **Learning:** Using `dangerouslySetInnerHTML` with complex regex replacement for highlighting (e.g., `highlightCves`) is expensive (approx. 7ms/call vs 0.3ms/check).
 **Action:** Implement a fast pre-check (e.g., `hasCves` using `regex.test()`) to conditionally bypass expensive rendering paths when the data doesn't require it.
+
+## 2025-05-06 - [Set Operations Optimization]
+**Learning:** Using array spreading (`[...set]`) and creating new Sets to calculate intersections and unions (e.g., `calculateJaccardSimilarity` in `src/lib/scrapers/cve-extractor.ts`) is computationally expensive and memory intensive, especially in tight loops during large text processing.
+**Action:** Use the inclusion-exclusion principle for Set unions. Iterate over the smaller set to count intersections (`O(min(|A|, |B|))`), and calculate the union mathematically (`|A| + |B| - |A ∩ B|`) to avoid allocations. Add early returns for exact referential matches (`A === B`).
