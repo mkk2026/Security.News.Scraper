@@ -23,3 +23,7 @@
 ## 2026-10-26 - Clearable Search Inputs
 **Learning:** Search inputs without a quick reset mechanism force users to manually delete text, which is tedious on mobile.
 **Action:** Always include a conditional "Clear" button (X icon) inside the input wrapper when text is present, ensuring `aria-label` is set for screen readers.
+
+## 2024-05-14 - Global Keyboard Shortcuts for Discoverability
+**Learning:** Search inputs that are heavily used benefit from global shortcuts (Ctrl+K/Cmd+K). However, rendering OS-specific keys directly causes SSR mismatches.
+**Action:** Use a useEffect hook to dynamically set the modifier key after mounting to safely display the appropriate shortcut hint (<kbd>) without hydration errors.
