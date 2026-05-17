@@ -23,3 +23,7 @@
 ## 2026-10-26 - Clearable Search Inputs
 **Learning:** Search inputs without a quick reset mechanism force users to manually delete text, which is tedious on mobile.
 **Action:** Always include a conditional "Clear" button (X icon) inside the input wrapper when text is present, ensuring `aria-label` is set for screen readers.
+
+## 2026-10-27 - Keyboard Shortcut Discoverability
+**Learning:** Search inputs should ideally incorporate a global keyboard shortcut (e.g., Ctrl+K / Cmd+K) with a visual <kbd> hint inside the search bar to improve discoverability and usability for power users. When displaying OS-specific elements or a11y attributes, initialize state with a default value and dynamically update it inside a useEffect hook to avoid Next.js Server-Side Rendering (SSR) hydration mismatches.
+**Action:** Always add a global search shortcut with a visual hint for main search inputs.
