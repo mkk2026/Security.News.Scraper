@@ -23,3 +23,7 @@
 ## 2026-10-26 - Clearable Search Inputs
 **Learning:** Search inputs without a quick reset mechanism force users to manually delete text, which is tedious on mobile.
 **Action:** Always include a conditional "Clear" button (X icon) inside the input wrapper when text is present, ensuring `aria-label` is set for screen readers.
+
+## 2026-10-27 - Keyboard Shortcuts & SSR Hydration
+**Learning:** When adding keyboard shortcut hints (like ⌘K vs Ctrl+K) based on `navigator.platform`, server-client mismatches cause hydration errors.
+**Action:** Always initialize with a generic default (e.g. "Ctrl") and update dynamically in a `useEffect` after mount.
