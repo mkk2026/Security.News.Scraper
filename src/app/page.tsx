@@ -134,8 +134,9 @@ export default function SecurityDashboard() {
     }
 
     if (activeTab === 'recent') {
-      // Create a shallow copy before sorting to avoid mutating the original array
-      result = [...result].sort((a, b) => new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime()).slice(0, 10)
+      // Optimized: The API already returns articles pre-sorted by publishedAt descending.
+      // Avoid expensive redundant sorting and date parsing; just truncate to 10 items.
+      result = result.slice(0, 10)
     }
 
     return result
