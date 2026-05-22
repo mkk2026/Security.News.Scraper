@@ -23,3 +23,7 @@
 ## 2026-10-26 - Clearable Search Inputs
 **Learning:** Search inputs without a quick reset mechanism force users to manually delete text, which is tedious on mobile.
 **Action:** Always include a conditional "Clear" button (X icon) inside the input wrapper when text is present, ensuring `aria-label` is set for screen readers.
+
+## 2026-10-27 - Keyboard Shortcuts & SSR Hydration
+**Learning:** Implementing OS-specific keyboard shortcut hints (like Cmd/Ctrl + K) can cause SSR hydration mismatches. Also, discoverability of search improves significantly with a visual `<kbd>` hint.
+**Action:** Initialize modifier key state with a default value and dynamically update it inside a `useEffect` hook, and always include a visual `<kbd>` element for power-user shortcuts.
