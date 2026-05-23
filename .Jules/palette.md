@@ -23,3 +23,7 @@
 ## 2026-10-26 - Clearable Search Inputs
 **Learning:** Search inputs without a quick reset mechanism force users to manually delete text, which is tedious on mobile.
 **Action:** Always include a conditional "Clear" button (X icon) inside the input wrapper when text is present, ensuring `aria-label` is set for screen readers.
+
+## 2026-10-27 - Discoverable Keyboard Shortcuts
+**Learning:** Search inputs benefit greatly from global keyboard shortcuts (e.g., Ctrl+K / Cmd+K), but OS-specific hints must be dynamically rendered post-hydration to avoid SSR mismatches.
+**Action:** Add `<kbd>` elements for discoverability and initialize modifier key state inside a `useEffect`.
