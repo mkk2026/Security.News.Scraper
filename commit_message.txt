@@ -1,0 +1,7 @@
+🛡️ Sentinel: [HIGH] Fix timing attack in API token validation
+
+🚨 Severity: HIGH
+💡 Vulnerability: Timing attack vulnerability in API token validation.
+🎯 Impact: Attackers can determine the exact length of the API_SECRET_TOKEN by measuring the time it takes for the request to return 401 when testing tokens of different lengths.
+🔧 Fix: Removed the early length return and instead hash both the token and the secret with SHA-256 before comparing them with timingSafeEqual.
+✅ Verification: Ran bun test to verify functionality is preserved.
