@@ -23,3 +23,7 @@
 ## 2026-10-26 - Clearable Search Inputs
 **Learning:** Search inputs without a quick reset mechanism force users to manually delete text, which is tedious on mobile.
 **Action:** Always include a conditional "Clear" button (X icon) inside the input wrapper when text is present, ensuring `aria-label` is set for screen readers.
+
+## 2024-05-30 - Search Input Keyboard Shortcuts
+**Learning:** Keyboard shortcuts like cmd/ctrl+K are essential for discoverability but can cause hydration mismatches if OS specific icons are rendered on the server.
+**Action:** Use a useEffect hook to detect navigator.platform on the client to safely render OS specific keyboard shortcut hints.
