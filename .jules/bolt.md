@@ -23,3 +23,6 @@
 ## 2025-02-22 - [Optimized Text Rendering]
 **Learning:** Using `dangerouslySetInnerHTML` with complex regex replacement for highlighting (e.g., `highlightCves`) is expensive (approx. 7ms/call vs 0.3ms/check).
 **Action:** Implement a fast pre-check (e.g., `hasCves` using `regex.test()`) to conditionally bypass expensive rendering paths when the data doesn't require it.
+## 2024-06-01 - Optimize Set Union and Intersection Size Calculations
+**Learning:** In TypeScript/JavaScript, when calculating set intersection and union sizes (e.g., for Jaccard Similarity), spreading Sets into Arrays (`[...set1]`) and instantiating new Sets (`new Set([...set1, ...set2])`) is computationally expensive, especially for string processing.
+**Action:** Always compute intersection size by iterating over the smaller Set (O(min(|A|, |B|))) and checking existence in the larger Set. Use the inclusion-exclusion principle (`|A ∪ B| = |A| + |B| - |A ∩ B|`) to determine union size without allocating new sets.
