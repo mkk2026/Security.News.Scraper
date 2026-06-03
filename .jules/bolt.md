@@ -23,3 +23,7 @@
 ## 2025-02-22 - [Optimized Text Rendering]
 **Learning:** Using `dangerouslySetInnerHTML` with complex regex replacement for highlighting (e.g., `highlightCves`) is expensive (approx. 7ms/call vs 0.3ms/check).
 **Action:** Implement a fast pre-check (e.g., `hasCves` using `regex.test()`) to conditionally bypass expensive rendering paths when the data doesn't require it.
+
+## 2025-02-23 - [Redundant Client-Side Sorting]
+**Learning:** The dashboard component was performing expensive client-side sorting (including array copying and `new Date()` parsing on every element) for the 'recent' tab, even though the backend API already returns articles pre-sorted descending by `publishedAt`.
+**Action:** Avoid redundant client-side sorting and date parsing when data is already ordered correctly from the source. Use simple array methods like `.slice()` to truncate pre-sorted lists.
