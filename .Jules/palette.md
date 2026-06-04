@@ -23,3 +23,7 @@
 ## 2026-10-26 - Clearable Search Inputs
 **Learning:** Search inputs without a quick reset mechanism force users to manually delete text, which is tedious on mobile.
 **Action:** Always include a conditional "Clear" button (X icon) inside the input wrapper when text is present, ensuring `aria-label` is set for screen readers.
+
+## 2026-10-27 - Keyboard Shortcut Discoverability & SSR
+**Learning:** Keyboard shortcuts like Cmd+K greatly enhance UX for power users, but deriving visual hints (<kbd> tags) or ARIA attributes directly from `navigator.platform` during SSR causes hydration mismatches in Next.js.
+**Action:** Initialize keyboard modifiers with a default value and dynamically update them inside a `useEffect` hook to prevent hydration mismatch errors, while ensuring inputs correctly receive the `ref` prop to support `.focus()`.
