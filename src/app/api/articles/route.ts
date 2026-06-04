@@ -60,7 +60,7 @@ export async function GET(request: NextRequest) {
 
     // Fetch articles with related CVEs
     // Optimized: Select only necessary fields to reduce payload size
-    const articles = await db.securityArticle.findMany({
+    const articlesQuery = db.securityArticle.findMany({
       where,
       select: {
         id: true,
@@ -90,8 +90,15 @@ export async function GET(request: NextRequest) {
       skip: offset,
     })
 
-    // Get statistics (cached)
-    const stats = await getStats()
+    // Get statistics (cached) and total count concurrently to avoid API query waterfall
+    const statsQuery = getStats()
+    const totalQuery = db.securityArticle.count({ where })
+
+    const [articles, stats, total] = await Promise.all([
+      articlesQuery,
+      statsQuery,
+      totalQuery,
+    ])
 
     return NextResponse.json({
       articles,
@@ -99,7 +106,7 @@ export async function GET(request: NextRequest) {
       pagination: {
         limit,
         offset,
-        total: await db.securityArticle.count({ where }),
+        total,
       },
     })
   } catch (error) {
