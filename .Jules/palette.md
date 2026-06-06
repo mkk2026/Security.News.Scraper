@@ -23,3 +23,7 @@
 ## 2026-10-26 - Clearable Search Inputs
 **Learning:** Search inputs without a quick reset mechanism force users to manually delete text, which is tedious on mobile.
 **Action:** Always include a conditional "Clear" button (X icon) inside the input wrapper when text is present, ensuring `aria-label` is set for screen readers.
+
+## 2026-10-27 - Search Input Keyboard Shortcuts
+**Learning:** Advanced users rely heavily on keyboard shortcuts (like Ctrl+K/Cmd+K or '/') to focus global search inputs. Including visual `<kbd>` hints directly inside the search bar improves discoverability. Setting shortcut combinations directly in component state on initial render can cause Server-Side Rendering (SSR) hydration mismatches if the modifier key symbol is dependent on `navigator.platform` (since it's unavailable on the server).
+**Action:** When adding platform-specific visual hints for keyboard shortcuts to inputs, initialize the `modifierKey` state with a default value and dynamically update it inside a `useEffect` hook. Always pair this visual pattern with the `aria-keyshortcuts` attribute to expose the same hint to assistive technologies.
