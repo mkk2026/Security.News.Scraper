@@ -23,3 +23,7 @@
 ## 2025-02-22 - [Optimized Text Rendering]
 **Learning:** Using `dangerouslySetInnerHTML` with complex regex replacement for highlighting (e.g., `highlightCves`) is expensive (approx. 7ms/call vs 0.3ms/check).
 **Action:** Implement a fast pre-check (e.g., `hasCves` using `regex.test()`) to conditionally bypass expensive rendering paths when the data doesn't require it.
+
+## 2025-02-23 - [Preventing Query Waterfalls]
+**Learning:** The articles API was executing database queries sequentially (`db.securityArticle.findMany`, followed by `getStats()`, followed by `db.securityArticle.count()`), causing a query waterfall that delayed response times.
+**Action:** Always group independent database queries (and cached fetches) inside `Promise.all()` to execute them concurrently, significantly reducing overall API latency.
