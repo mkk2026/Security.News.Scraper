@@ -23,3 +23,6 @@
 ## 2025-02-22 - [Optimized Text Rendering]
 **Learning:** Using `dangerouslySetInnerHTML` with complex regex replacement for highlighting (e.g., `highlightCves`) is expensive (approx. 7ms/call vs 0.3ms/check).
 **Action:** Implement a fast pre-check (e.g., `hasCves` using `regex.test()`) to conditionally bypass expensive rendering paths when the data doesn't require it.
+## 2025-02-27 - Eliminate API query waterfall in articles fetch
+**Learning:** In Next.js API routes interacting with Prisma, independent database operations (like fetching a paginated list, counting total items, and fetching side-stats) executed sequentially create unnecessary "waterfall" delays that compound response times.
+**Action:** Always group independent asynchronous database queries and cache fetches into a single `Promise.all` call to execute them concurrently, minimizing the overall network and database round-trip penalty.
