@@ -23,3 +23,7 @@
 ## 2026-10-26 - Clearable Search Inputs
 **Learning:** Search inputs without a quick reset mechanism force users to manually delete text, which is tedious on mobile.
 **Action:** Always include a conditional "Clear" button (X icon) inside the input wrapper when text is present, ensuring `aria-label` is set for screen readers.
+
+## 2025-06-10 - Add keyboard shortcut for global search
+**Learning:** Adding a global search shortcut (like Cmd+K or /) significantly improves keyboard navigation, but it requires checking `document.activeElement` to ensure keystrokes aren't swallowed when the user is already typing in an `<input>`, `<textarea>`, or contenteditable field. Also, `ref` in React 19 components must be explicitly destructured and passed to custom elements like `Input`.
+**Action:** Always implement `activeElement` checks when adding global keyboard listeners, and properly handle `ref` forwarding in custom React 19 components.
