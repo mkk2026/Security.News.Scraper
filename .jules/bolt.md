@@ -23,3 +23,7 @@
 ## 2025-02-22 - [Optimized Text Rendering]
 **Learning:** Using `dangerouslySetInnerHTML` with complex regex replacement for highlighting (e.g., `highlightCves`) is expensive (approx. 7ms/call vs 0.3ms/check).
 **Action:** Implement a fast pre-check (e.g., `hasCves` using `regex.test()`) to conditionally bypass expensive rendering paths when the data doesn't require it.
+
+## 2026-06-11 - [Redundant Client-Side Sorting]
+**Learning:** The frontend was manually sorting an array of objects by `publishedAt` using expensive `new Date()` allocations, but the backend API (`src/app/api/articles/route.ts`) already returns articles pre-sorted descending by `publishedAt`.
+**Action:** Avoid redundant client-side sorting and use simple array methods like `.slice()` to truncate the pre-sorted list.
