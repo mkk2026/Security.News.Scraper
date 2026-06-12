@@ -23,3 +23,6 @@
 ## 2026-10-26 - Clearable Search Inputs
 **Learning:** Search inputs without a quick reset mechanism force users to manually delete text, which is tedious on mobile.
 **Action:** Always include a conditional "Clear" button (X icon) inside the input wrapper when text is present, ensuring `aria-label` is set for screen readers.
+## 2024-05-18 - Search Keyboard Shortcut
+**Learning:** When implementing global keyboard shortcuts, it's critical to check `document.activeElement` to prevent swallowing normal keystrokes inside `INPUT`, `TEXTAREA`, or `contenteditable` elements.
+**Action:** Always wrap global keyboard shortcut logic with an active element check to bypass the shortcut if the user is typing in an input field. Also include visual `<kbd>` hints for discoverability.
