@@ -23,3 +23,6 @@
 ## 2026-10-26 - Clearable Search Inputs
 **Learning:** Search inputs without a quick reset mechanism force users to manually delete text, which is tedious on mobile.
 **Action:** Always include a conditional "Clear" button (X icon) inside the input wrapper when text is present, ensuring `aria-label` is set for screen readers.
+## 2024-06-15 - Global Search Shortcut
+**Learning:** Adding global keyboard shortcuts (e.g. Cmd+K / /) requires checking `document.activeElement` to avoid intercepting user typing in other inputs. Also, visual `<kbd>` hints should use `aria-hidden="true"` to prevent redundant audio noise for screen readers, as the shortcut context is implicit or already announced. In React 19, function components support the `ref` prop directly, but the ref must be explicitly destructured and passed to the underlying DOM node (e.g., `<input ref={ref} />`) when modifying third-party or internal wrapper components like Shadcn's `Input`.
+**Action:** Always verify `document.activeElement` before executing global shortcuts. Add `aria-hidden="true"` to visual shortcut cues, and ensure refs are correctly forwarded to native elements in UI components.
