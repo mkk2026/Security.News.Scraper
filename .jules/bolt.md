@@ -23,3 +23,7 @@
 ## 2025-02-22 - [Optimized Text Rendering]
 **Learning:** Using `dangerouslySetInnerHTML` with complex regex replacement for highlighting (e.g., `highlightCves`) is expensive (approx. 7ms/call vs 0.3ms/check).
 **Action:** Implement a fast pre-check (e.g., `hasCves` using `regex.test()`) to conditionally bypass expensive rendering paths when the data doesn't require it.
+
+## 2024-06-16 - Avoid redundant client-side sorting
+**Learning:** Client-side sorting using `Date` parsing on arrays that are already pre-sorted by the backend API causes unnecessary O(N log N) operations and memory allocations.
+**Action:** Always check the backend API's `orderBy` clauses. Use simple array methods like `.slice()` to truncate pre-sorted lists instead of re-sorting them on the client.
