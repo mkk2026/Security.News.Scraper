@@ -23,3 +23,6 @@
 ## 2026-10-26 - Clearable Search Inputs
 **Learning:** Search inputs without a quick reset mechanism force users to manually delete text, which is tedious on mobile.
 **Action:** Always include a conditional "Clear" button (X icon) inside the input wrapper when text is present, ensuring `aria-label` is set for screen readers.
+## 2025-02-24 - [Add Global Keyboard Shortcuts for Search]
+**Learning:** Adding keyboard shortcuts like `/` or `Cmd+K` greatly improves power-user navigation, but requires careful consideration: you must check `document.activeElement` to bypass shortcuts when the user is already typing in an input, textarea, or contenteditable element. Also, explicitly destructuring and attaching the `ref` prop in custom input wrappers (like Shadcn's Input component in React 19) is necessary for programmatic focus. Finally, visual shortcuts (`<kbd>`) should be hidden from screen readers (`aria-hidden="true"`) if the input's `aria-label` already announces them, to reduce audio noise.
+**Action:** When implementing global shortcuts, always perform active element checks, verify component `ref` forwarding, and ensure `aria-label` and visual shortcut hints don't conflict or duplicate for screen readers.
