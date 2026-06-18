@@ -27,3 +27,8 @@
 **Vulnerability:** Webhook notifications were vulnerable to SSRF because `fetch` automatically follows redirects, allowing attackers to bypass initial URL validation by redirecting to an internal IP (e.g., `127.0.0.1`).
 **Learning:** Initial URL validation is insufficient against sophisticated SSRF attacks involving redirects (TOCTOU). `fetch` API in Node/Bun does not offer native "safe redirect" handling.
 **Prevention:** Implement a custom `safeFetch` wrapper that handles redirects manually (`redirect: 'manual'`) and validates each intermediate URL against the security policy before following.
+
+## 2026-02-08 - Stored XSS via RSS Scraper
+**Vulnerability:** Scraper logic in `src/lib/scrapers/web-scraper.ts` was not sanitizing HTML from article titles, summaries, and content, which were then blindly rendered with `dangerouslySetInnerHTML` in the frontend, leading to Stored XSS.
+**Learning:** `cleanHTML` and `stripCDATA` do not properly sanitize HTML for safe rendering. Scraped content is fundamentally untrusted and must be thoroughly sanitized.
+**Prevention:** Always sanitize user/scraped input before persistence using dedicated sanitization libraries like `xss` to strip malicious scripts and `on*` event handlers while allowing safe HTML.

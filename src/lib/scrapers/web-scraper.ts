@@ -1,3 +1,5 @@
+import xss from 'xss'
+
 export interface ScrapedArticle {
   url: string
   title: string
@@ -115,9 +117,9 @@ function parseRSSXML(xml: string, source: SecuritySource): ScrapedArticle[] {
       if (title && link) {
         articles.push({
           url: link,
-          title,
-          summary: summary.substring(0, 500),
-          content: cleanHTML(content || summary),
+          title: xss(title),
+          summary: xss(summary.substring(0, 500)),
+          content: xss(cleanHTML(content || summary)),
           source: source.id,
           sourceName: source.name,
           publishedAt: pubDate,
