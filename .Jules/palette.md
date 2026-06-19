@@ -23,3 +23,7 @@
 ## 2026-10-26 - Clearable Search Inputs
 **Learning:** Search inputs without a quick reset mechanism force users to manually delete text, which is tedious on mobile.
 **Action:** Always include a conditional "Clear" button (X icon) inside the input wrapper when text is present, ensuring `aria-label` is set for screen readers.
+
+## 2025-02-19 - Global Keyboard Shortcuts for Search
+**Learning:** Adding global keyboard shortcuts (like Ctrl+K or /) for search inputs improves power-user accessibility, but requires care. Visual hints (<kbd>) should be hidden from screen readers to prevent redundant announcements, and the shortcut logic must explicitly ignore keystrokes when the user is already focused on an input, textarea, or contenteditable element.
+**Action:** Always check `document.activeElement` before triggering global shortcuts, and use `aria-hidden="true"` on visual shortcut hints if the input's `aria-label` is sufficient.
