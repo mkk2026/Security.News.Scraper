@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, useMemo } from 'react'
+import { useState, useEffect, useMemo, useRef } from 'react'
 import {
   Shield,
   AlertTriangle,
@@ -48,6 +48,21 @@ export default function SecurityDashboard() {
   const [articles, setArticles] = useState<SecurityArticle[]>([])
   const [stats, setStats] = useState<Stats>({ totalArticles: 0, totalCves: 0, criticalCount: 0, highCount: 0 })
   const [loading, setLoading] = useState(false)
+  const searchInputRef = useRef<HTMLInputElement>(null)
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === '/' && document.activeElement?.tagName !== 'INPUT' && document.activeElement?.tagName !== 'TEXTAREA') {
+        e.preventDefault()
+        searchInputRef.current?.focus()
+      }
+      if (e.key === 'Escape' && document.activeElement === searchInputRef.current) {
+        searchInputRef.current?.blur()
+      }
+    }
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [])
   const [searchQuery, setSearchQuery] = useState('')
   const [severityFilter, setSeverityFilter] = useState<string>('all')
   const [sourceFilter, setSourceFilter] = useState<string>('all')
@@ -346,12 +361,18 @@ export default function SecurityDashboard() {
                     <div className="relative group">
                       <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 h-5 w-5 text-slate-400 group-focus-within:text-primary transition-colors pointer-events-none" />
                       <Input
-                        aria-label="Search articles, CVEs, or software"
+                        ref={searchInputRef}
+                        aria-label="Search articles, CVEs, or software (Press '/' to focus)"
                         placeholder="Search articles, CVEs, or software..."
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
                         className="pl-12 pr-12 h-12 bg-slate-50 dark:bg-slate-800/50 border-slate-200 dark:border-slate-700 focus:ring-2 focus:ring-primary/20 transition-all"
                       />
+                      {!searchQuery && (
+                        <div className="absolute right-4 top-1/2 transform -translate-y-1/2 pointer-events-none text-slate-400 text-xs hidden sm:flex items-center opacity-60">
+                          <kbd className="font-mono bg-slate-200 dark:bg-slate-700 px-1.5 py-0.5 rounded" aria-hidden="true">/</kbd>
+                        </div>
+                      )}
                       {searchQuery && (
                         <button
                           onClick={() => setSearchQuery('')}
