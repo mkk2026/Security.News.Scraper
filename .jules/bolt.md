@@ -23,3 +23,7 @@
 ## 2025-02-22 - [Optimized Text Rendering]
 **Learning:** Using `dangerouslySetInnerHTML` with complex regex replacement for highlighting (e.g., `highlightCves`) is expensive (approx. 7ms/call vs 0.3ms/check).
 **Action:** Implement a fast pre-check (e.g., `hasCves` using `regex.test()`) to conditionally bypass expensive rendering paths when the data doesn't require it.
+
+## 2025-02-23 - [Concurrent API Queries]
+**Learning:** Independent database queries (e.g., fetching a list, retrieving aggregate stats, and row counts) were being awaited sequentially in the API endpoint, creating a query waterfall that artificially inflated response times.
+**Action:** Always use `Promise.all` to execute independent database and cache queries concurrently, preventing query waterfalls.
