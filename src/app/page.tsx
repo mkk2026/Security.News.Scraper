@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, useMemo } from 'react'
+import { useState, useEffect, useMemo, useRef } from 'react'
 import {
   Shield,
   AlertTriangle,
@@ -53,6 +53,28 @@ export default function SecurityDashboard() {
   const [sourceFilter, setSourceFilter] = useState<string>('all')
   const [lastUpdated, setLastUpdated] = useState<string | null>(null)
   const [activeTab, setActiveTab] = useState('all')
+  const searchInputRef = useRef<HTMLInputElement>(null)
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      // Don't trigger if user is already typing in an input
+      if (
+        document.activeElement &&
+        ['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName) ||
+        (document.activeElement as HTMLElement).isContentEditable
+      ) {
+        return
+      }
+
+      if (e.key === '/' || (e.key === 'k' && (e.metaKey || e.ctrlKey))) {
+        e.preventDefault()
+        searchInputRef.current?.focus()
+      }
+    }
+
+    document.addEventListener('keydown', handleKeyDown)
+    return () => document.removeEventListener('keydown', handleKeyDown)
+  }, [])
 
   const fetchArticles = async () => {
     setLoading(true)
@@ -346,21 +368,32 @@ export default function SecurityDashboard() {
                     <div className="relative group">
                       <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 h-5 w-5 text-slate-400 group-focus-within:text-primary transition-colors pointer-events-none" />
                       <Input
-                        aria-label="Search articles, CVEs, or software"
+                        ref={searchInputRef}
+                        aria-label="Search articles, CVEs, or software (Press / to focus)"
                         placeholder="Search articles, CVEs, or software..."
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
-                        className="pl-12 pr-12 h-12 bg-slate-50 dark:bg-slate-800/50 border-slate-200 dark:border-slate-700 focus:ring-2 focus:ring-primary/20 transition-all"
+                        className="pl-12 pr-24 h-12 bg-slate-50 dark:bg-slate-800/50 border-slate-200 dark:border-slate-700 focus:ring-2 focus:ring-primary/20 transition-all"
                       />
-                      {searchQuery && (
+                      <div className="absolute right-4 top-1/2 transform -translate-y-1/2 flex items-center gap-2">
+                        {!searchQuery && (
+                          <div
+                            aria-hidden="true"
+                            className="pointer-events-none hidden select-none items-center gap-1 rounded border bg-muted px-1.5 font-mono text-[10px] font-medium opacity-100 sm:flex text-slate-500"
+                          >
+                            <span className="text-xs">⌘</span>K
+                          </div>
+                        )}
+                        {searchQuery && (
                         <button
                           onClick={() => setSearchQuery('')}
-                          className="absolute right-4 top-1/2 transform -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 transition-colors focus:outline-none focus:ring-2 focus:ring-primary/20 rounded-full p-1"
+                          className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 transition-colors focus:outline-none focus:ring-2 focus:ring-primary/20 rounded-full p-1"
                           aria-label="Clear search"
                         >
                           <X className="h-5 w-5" />
                         </button>
-                      )}
+                        )}
+                      </div>
                     </div>
                   </div>
                   <div className="flex gap-2 flex-wrap">
