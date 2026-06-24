@@ -23,3 +23,7 @@
 ## 2025-02-22 - [Optimized Text Rendering]
 **Learning:** Using `dangerouslySetInnerHTML` with complex regex replacement for highlighting (e.g., `highlightCves`) is expensive (approx. 7ms/call vs 0.3ms/check).
 **Action:** Implement a fast pre-check (e.g., `hasCves` using `regex.test()`) to conditionally bypass expensive rendering paths when the data doesn't require it.
+
+## 2025-02-23 - [Jaccard Similarity Set Operations]
+**Learning:** Calculating Set union/intersection sizes using array spreading (`[...set]`) and new Set allocations is computationally expensive and memory intensive, especially during duplicate detection of large text blocks.
+**Action:** Iterate over the smaller set to count intersections (O(min(|A|, |B|))), and use the inclusion-exclusion principle (`set1.size + set2.size - intersectionSize`) to mathematically determine the union size, avoiding intermediate array allocations.
