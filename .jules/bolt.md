@@ -23,3 +23,6 @@
 ## 2025-02-22 - [Optimized Text Rendering]
 **Learning:** Using `dangerouslySetInnerHTML` with complex regex replacement for highlighting (e.g., `highlightCves`) is expensive (approx. 7ms/call vs 0.3ms/check).
 **Action:** Implement a fast pre-check (e.g., `hasCves` using `regex.test()`) to conditionally bypass expensive rendering paths when the data doesn't require it.
+## 2024-06-26 - API Query Waterfalls in Next.js Routes
+**Learning:** Awaiting independent database queries (like list fetches and row counts) and cached data sequentially creates unnecessary request latency (waterfalls).
+**Action:** Always execute independent database queries and cache fetches concurrently using `Promise.all` to reduce Total Blocking Time and API response times.
