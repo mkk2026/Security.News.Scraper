@@ -23,3 +23,6 @@
 ## 2025-02-22 - [Optimized Text Rendering]
 **Learning:** Using `dangerouslySetInnerHTML` with complex regex replacement for highlighting (e.g., `highlightCves`) is expensive (approx. 7ms/call vs 0.3ms/check).
 **Action:** Implement a fast pre-check (e.g., `hasCves` using `regex.test()`) to conditionally bypass expensive rendering paths when the data doesn't require it.
+## 2024-05-24 - Optimize Set Operations
+**Learning:** Spreading Sets into arrays to find intersections and unions is computationally expensive and memory intensive, especially for large datasets. Calculating sizes mathematically without allocating new Sets or Arrays improves performance.
+**Action:** Calculate the intersection size by iterating over the smaller set and checking membership in the larger set, then use the inclusion-exclusion principle (|A ∪ B| = |A| + |B| - |A ∩ B|) to find the union size.
