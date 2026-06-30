@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, useMemo } from 'react'
+import { useState, useEffect, useMemo, useRef } from 'react'
 import {
   Shield,
   AlertTriangle,
@@ -53,6 +53,7 @@ export default function SecurityDashboard() {
   const [sourceFilter, setSourceFilter] = useState<string>('all')
   const [lastUpdated, setLastUpdated] = useState<string | null>(null)
   const [activeTab, setActiveTab] = useState('all')
+  const searchInputRef = useRef<HTMLInputElement>(null)
 
   const fetchArticles = async () => {
     setLoading(true)
@@ -140,6 +141,22 @@ export default function SecurityDashboard() {
 
     return result
   }, [baseFilteredArticles, activeTab])
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (
+        (e.key === '/' || (e.key === 'k' && (e.metaKey || e.ctrlKey))) &&
+        document.activeElement?.tagName !== 'INPUT' &&
+        document.activeElement?.tagName !== 'TEXTAREA' &&
+        !document.activeElement?.hasAttribute('contenteditable')
+      ) {
+        e.preventDefault()
+        searchInputRef.current?.focus()
+      }
+    }
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [])
 
   const hasFilters = searchQuery || severityFilter !== 'all' || sourceFilter !== 'all' || activeTab !== 'all'
 
@@ -346,12 +363,20 @@ export default function SecurityDashboard() {
                     <div className="relative group">
                       <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 h-5 w-5 text-slate-400 group-focus-within:text-primary transition-colors pointer-events-none" />
                       <Input
-                        aria-label="Search articles, CVEs, or software"
+                        ref={searchInputRef}
+                        aria-label="Search articles, CVEs, or software (Press / or Cmd+K to focus)"
                         placeholder="Search articles, CVEs, or software..."
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
                         className="pl-12 pr-12 h-12 bg-slate-50 dark:bg-slate-800/50 border-slate-200 dark:border-slate-700 focus:ring-2 focus:ring-primary/20 transition-all"
                       />
+                      {!searchQuery && (
+                        <div className="absolute right-4 top-1/2 transform -translate-y-1/2 pointer-events-none hidden sm:flex items-center">
+                          <kbd className="inline-flex items-center justify-center h-6 px-1.5 rounded border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 text-[10px] font-medium text-slate-500 dark:text-slate-400" aria-hidden="true">
+                            <span className="text-xs mr-0.5">⌘</span>K
+                          </kbd>
+                        </div>
+                      )}
                       {searchQuery && (
                         <button
                           onClick={() => setSearchQuery('')}
