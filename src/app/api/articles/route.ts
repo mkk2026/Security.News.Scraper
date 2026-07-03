@@ -58,40 +58,42 @@ export async function GET(request: NextRequest) {
       ]
     }
 
-    // Fetch articles with related CVEs
-    // Optimized: Select only necessary fields to reduce payload size
-    const articles = await db.securityArticle.findMany({
-      where,
-      select: {
-        id: true,
-        url: true,
-        title: true,
-        summary: true,
-        source: true,
-        sourceName: true,
-        publishedAt: true,
-        scrapedAt: true,
-        severityScore: true,
-        severityLevel: true,
-        cves: {
-          select: {
-            id: true,
-            cveId: true,
-            cvssScore: true,
-            severity: true,
-            affectedSoftware: true,
+    // Fetch articles with related CVEs, get statistics (cached), and count total articles concurrently.
+    // Optimized: Execute independent queries in parallel using Promise.all to avoid query waterfalls.
+    // Also, select only necessary fields to reduce payload size in findMany.
+    const [articles, stats, total] = await Promise.all([
+      db.securityArticle.findMany({
+        where,
+        select: {
+          id: true,
+          url: true,
+          title: true,
+          summary: true,
+          source: true,
+          sourceName: true,
+          publishedAt: true,
+          scrapedAt: true,
+          severityScore: true,
+          severityLevel: true,
+          cves: {
+            select: {
+              id: true,
+              cveId: true,
+              cvssScore: true,
+              severity: true,
+              affectedSoftware: true,
+            },
           },
         },
-      },
-      orderBy: {
-        publishedAt: 'desc',
-      },
-      take: limit,
-      skip: offset,
-    })
-
-    // Get statistics (cached)
-    const stats = await getStats()
+        orderBy: {
+          publishedAt: 'desc',
+        },
+        take: limit,
+        skip: offset,
+      }),
+      getStats(),
+      db.securityArticle.count({ where }),
+    ])
 
     return NextResponse.json({
       articles,
@@ -99,7 +101,7 @@ export async function GET(request: NextRequest) {
       pagination: {
         limit,
         offset,
-        total: await db.securityArticle.count({ where }),
+        total,
       },
     })
   } catch (error) {
