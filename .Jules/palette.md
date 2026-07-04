@@ -23,3 +23,6 @@
 ## 2026-10-26 - Clearable Search Inputs
 **Learning:** Search inputs without a quick reset mechanism force users to manually delete text, which is tedious on mobile.
 **Action:** Always include a conditional "Clear" button (X icon) inside the input wrapper when text is present, ensuring `aria-label` is set for screen readers.
+## 2024-05-24 - Global Search Shortcut
+**Learning:** Adding a global keyboard shortcut (like `/` for search) significantly improves navigation for power users. However, it's crucial to check `document.activeElement` to ensure the shortcut doesn't trigger when a user is already typing in an input field. Also, visual hints (`<kbd>`) should be hidden from screen readers (`aria-hidden="true"`) if the input's `aria-label` already announces the shortcut to prevent redundant audio noise.
+**Action:** Always verify `document.activeElement` before executing global shortcuts. If adding a visual shortcut hint, consider its impact on screen readers and use `aria-hidden` when the label provides the same information.
