@@ -23,3 +23,6 @@
 ## 2026-10-26 - Clearable Search Inputs
 **Learning:** Search inputs without a quick reset mechanism force users to manually delete text, which is tedious on mobile.
 **Action:** Always include a conditional "Clear" button (X icon) inside the input wrapper when text is present, ensuring `aria-label` is set for screen readers.
+## 2024-05-24 - Added Global Search Shortcut Hints
+**Learning:** Adding a visible shortcut hint to a search input (like `kbd` key '/') makes the global search feature more discoverable to keyboard power users. Hiding it conditionally when a search query is typed reduces visual clutter. Disabling the shortcut handler when typing inside textareas and inputs prevents annoying conflicts with regular typing.
+**Action:** Always inspect `document.activeElement` to bypass global shortcuts when typing inside form fields. Use conditional rendering to show keyboard hints only when the input is empty or out of focus.
