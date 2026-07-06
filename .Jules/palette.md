@@ -23,3 +23,6 @@
 ## 2026-10-26 - Clearable Search Inputs
 **Learning:** Search inputs without a quick reset mechanism force users to manually delete text, which is tedious on mobile.
 **Action:** Always include a conditional "Clear" button (X icon) inside the input wrapper when text is present, ensuring `aria-label` is set for screen readers.
+## 2024-05-24 - Conditional Search Shortcut
+**Learning:** Hiding visual keyboard shortcuts from screen readers using `aria-hidden="true"` prevents redundant audio noise when the input's `aria-label` already announces the shortcut. Also, bypassing global shortcuts when the user is already typing in an input/textarea is crucial for accessibility.
+**Action:** Always check `document.activeElement` for input fields in global shortcut listeners, and combine visual hints with `aria-hidden` when the label handles screen reader announcements.
