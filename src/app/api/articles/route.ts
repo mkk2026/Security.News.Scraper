@@ -58,40 +58,42 @@ export async function GET(request: NextRequest) {
       ]
     }
 
-    // Fetch articles with related CVEs
+    // Fetch articles with related CVEs and statistics concurrently
     // Optimized: Select only necessary fields to reduce payload size
-    const articles = await db.securityArticle.findMany({
-      where,
-      select: {
-        id: true,
-        url: true,
-        title: true,
-        summary: true,
-        source: true,
-        sourceName: true,
-        publishedAt: true,
-        scrapedAt: true,
-        severityScore: true,
-        severityLevel: true,
-        cves: {
-          select: {
-            id: true,
-            cveId: true,
-            cvssScore: true,
-            severity: true,
-            affectedSoftware: true,
+    // Optimized: Use Promise.all to prevent API query waterfalls
+    const [articles, stats, totalCount] = await Promise.all([
+      db.securityArticle.findMany({
+        where,
+        select: {
+          id: true,
+          url: true,
+          title: true,
+          summary: true,
+          source: true,
+          sourceName: true,
+          publishedAt: true,
+          scrapedAt: true,
+          severityScore: true,
+          severityLevel: true,
+          cves: {
+            select: {
+              id: true,
+              cveId: true,
+              cvssScore: true,
+              severity: true,
+              affectedSoftware: true,
+            },
           },
         },
-      },
-      orderBy: {
-        publishedAt: 'desc',
-      },
-      take: limit,
-      skip: offset,
-    })
-
-    // Get statistics (cached)
-    const stats = await getStats()
+        orderBy: {
+          publishedAt: 'desc',
+        },
+        take: limit,
+        skip: offset,
+      }),
+      getStats(),
+      db.securityArticle.count({ where })
+    ])
 
     return NextResponse.json({
       articles,
@@ -99,7 +101,7 @@ export async function GET(request: NextRequest) {
       pagination: {
         limit,
         offset,
-        total: await db.securityArticle.count({ where }),
+        total: totalCount,
       },
     })
   } catch (error) {
