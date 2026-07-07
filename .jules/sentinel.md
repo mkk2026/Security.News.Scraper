@@ -27,3 +27,7 @@
 **Vulnerability:** Webhook notifications were vulnerable to SSRF because `fetch` automatically follows redirects, allowing attackers to bypass initial URL validation by redirecting to an internal IP (e.g., `127.0.0.1`).
 **Learning:** Initial URL validation is insufficient against sophisticated SSRF attacks involving redirects (TOCTOU). `fetch` API in Node/Bun does not offer native "safe redirect" handling.
 **Prevention:** Implement a custom `safeFetch` wrapper that handles redirects manually (`redirect: 'manual'`) and validates each intermediate URL against the security policy before following.
+## 2026-02-08 - DNS Rebinding TOCTOU in SSRF Protection
+**Vulnerability:** The `safeFetch` wrapper was vulnerable to DNS Rebinding (TOCTOU). `isSafeUrlAsync` resolved the IP and checked it, but `fetch` subsequently re-resolved the hostname. An attacker could rotate the DNS record between these calls, bypassing the SSRF check.
+**Learning:** Checking a hostname's IP and then connecting to the hostname is a classic Time-of-Check to Time-of-Use vulnerability.
+**Prevention:** Always inline DNS resolution, check the resolved IP, and force the HTTP client to connect directly to that resolved and verified IP (while overriding the Host header for correct routing).

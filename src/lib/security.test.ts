@@ -121,16 +121,19 @@ describe("Security Utilities", () => {
 
     test("follows a safe redirect", async () => {
       let callCount = 0;
-      global.fetch = mock(async (url) => {
+      global.fetch = mock(async (url: any, options: any) => {
         callCount++;
-        const urlStr = url.toString();
-        if (urlStr.includes("example.com")) {
+        // Use headers to identify the intended host due to DNS replacement
+        const headers = options?.headers instanceof Headers ? options.headers : new Headers(options?.headers);
+        const host = headers.get('Host') || headers.get('host');
+
+        if (host === 'example.com') {
           return new Response(null, {
             status: 302,
             headers: { Location: "http://example.org/" }
           });
         }
-        if (urlStr.includes("example.org")) {
+        if (host === 'example.org') {
           return new Response("Redirected OK");
         }
         return new Response("Not Found", { status: 404 });
@@ -142,9 +145,10 @@ describe("Security Utilities", () => {
     });
 
     test("blocks a redirect to an unsafe URL", async () => {
-      global.fetch = mock(async (url) => {
-        const urlStr = url.toString();
-        if (urlStr.includes("example.com")) {
+      global.fetch = mock(async (url: any, options: any) => {
+        const headers = options?.headers instanceof Headers ? options.headers : new Headers(options?.headers);
+        const host = headers.get('Host') || headers.get('host');
+        if (host === 'example.com') {
           return new Response(null, {
             status: 302,
             headers: { Location: "http://127.0.0.1/" }
@@ -163,10 +167,11 @@ describe("Security Utilities", () => {
 
     test("handles POST to GET redirect (302)", async () => {
       let lastMethod = "";
-      global.fetch = mock(async (url, options) => {
+      global.fetch = mock(async (url: any, options: any) => {
         lastMethod = options?.method || "GET";
-        const urlStr = url.toString();
-        if (urlStr.includes("example.com")) {
+        const headers = options?.headers instanceof Headers ? options.headers : new Headers(options?.headers);
+        const host = headers.get('Host') || headers.get('host');
+        if (host === 'example.com') {
           return new Response(null, {
             status: 302,
             headers: { Location: "http://example.org/" }

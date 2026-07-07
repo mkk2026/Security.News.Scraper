@@ -145,16 +145,52 @@ export async function safeFetch(url: string | URL, options: RequestInit = {}): P
   let redirectCount = 0;
 
   while (redirectCount <= MAX_REDIRECTS) {
-    // Validate current URL before fetching
-    if (!(await isSafeUrlAsync(currentUrl))) {
+    let parsedUrl: URL;
+    try {
+      parsedUrl = new URL(currentUrl);
+    } catch (e) {
+      throw new Error(`Invalid URL: ${currentUrl}`);
+    }
+
+    if (parsedUrl.protocol !== 'http:' && parsedUrl.protocol !== 'https:') {
+      throw new Error(`Security Violation: Unsafe protocol blocked: ${currentUrl}`);
+    }
+
+    // Resolve DNS to prevent DNS rebinding TOCTOU
+    let address: string;
+    let family: number;
+    try {
+      const lookupResult = await lookup(parsedUrl.hostname);
+      address = lookupResult.address;
+      family = lookupResult.family;
+    } catch (e) {
+      throw new Error(`Security Violation: DNS resolution failed for: ${currentUrl}`);
+    }
+
+    if (family === 4 ? isPrivateIP(address) : isPrivateIPv6(address)) {
       throw new Error(`Security Violation: Unsafe URL blocked: ${currentUrl}`);
     }
 
-    // Perform fetch with manual redirect handling
-    const response = await fetch(currentUrl, {
+    const originalHostname = parsedUrl.hostname;
+    parsedUrl.hostname = family === 6 ? `[${address}]` : address;
+
+    const headers = new Headers(currentOptions.headers);
+    if (!headers.has('Host') && !headers.has('host')) {
+      headers.set('Host', originalHostname);
+    }
+
+    const fetchOptions: RequestInit & { tls?: any } = {
       ...currentOptions,
+      headers,
       redirect: 'manual',
-    });
+    };
+
+    if (parsedUrl.protocol === 'https:') {
+      fetchOptions.tls = { servername: originalHostname };
+    }
+
+    // Perform fetch with manual redirect handling
+    const response = await fetch(parsedUrl.toString(), fetchOptions);
 
     // Check for redirect status codes
     if (response.status >= 300 && response.status < 400 && response.headers.get('location')) {
